@@ -12,10 +12,12 @@ flowchart TD
         D --> Q[3. Quant Analyst<br/>calls deterministic calculators]
         Q --> BL[4. Bull / Bear<br/>adversarial debate from same data]
         Q --> DD[5. Due-Diligence Analyst<br/>peer anomaly scan + watchlist]
-        BL --> W[6. Writer<br/>drafts report from all artifacts]
+        Q --> MT[6. Management Tracker<br/>credibility scorecard + avoidance radar]
+        BL --> W[7. Writer<br/>drafts report from all artifacts]
         DD --> W
-        W --> R[7. Reviewer<br/>rubric review + deterministic gates]
-        R --> E{8. Editor-in-Chief<br/>accept or revise}
+        MT --> W
+        W --> R[8. Reviewer<br/>rubric review + deterministic gates]
+        R --> E{9. Editor-in-Chief<br/>accept or revise}
         E -->|revise, loop <= 2| W
     end
 
@@ -33,7 +35,7 @@ flowchart TD
 
 The **harness** (`harness/orchestrator.py`) is deterministic code. It owns the stage
 state machine
-`PLAN -> COLLECT -> COMPUTE -> DEBATE (bull vs bear) -> DD (due diligence) -> DRAFT -> REVIEW -> DECIDE -> (revise loop ≤ 2) -> GATES -> PUBLISH`,
+`PLAN -> COLLECT -> COMPUTE -> DEBATE (bull vs bear) -> DD (due diligence) -> TRACK (management credibility) -> DRAFT -> REVIEW -> DECIDE -> (revise loop ≤ 2) -> GATES -> PUBLISH`,
 all handoffs, retries, the revision-loop counter, checkpoints, and recovery. Agents
 never decide *what happens next* — they return artifacts; the harness routes them.
 
@@ -64,9 +66,10 @@ lives in the harness, and numbers live in deterministic calculators.**
 | 4 | Bull (乐观派) | Metrics, data pack | bull case (thesis, key bets, evidence, attacked assumptions) | none | long-side research, scenario building | the shared Metrics + data pack | may cite only shared data; cannot invent unverifiable numbers |
 | 5 | Bear (极端排雷派) | Metrics, data pack | bear case (thesis, key risks, evidence, attacked assumptions) | none | short-side research, red-flag hunting | the shared Metrics + data pack | same shared facts as the Bull; must attack Bull assumptions explicitly |
 | 6 | Due-Diligence Analyst | Metrics, competitor KPI table | anomalies + watchlist (future news/indicators) | competitor-diff in harness | competitive analysis, KPI anomaly detection | competitor + company KPIs | may compare vs. peers; cannot invent competitor data |
-| 7 | Writer | plan, Metrics, debate, due-diligence, quality notes | report draft (Markdown) | none | financial writing | Metrics object only for numbers | must cite computed values; renders debate & DD artifacts faithfully |
-| 8 | Reviewer | draft, Metrics, rubric | scored review + defect list | `quality_gates.py` (read-only run) | critical reading, compliance | rubric in role file | cannot edit the draft; cannot pass/fail gates itself |
-| 9 | Editor-in-Chief | draft, review, gate results | accept / revise-with-instructions | none | editorial judgment | review + gate output | cannot override a failed gate; only the Owner can |
+| 7 | Management Tracker | management track record, earnings-call transcripts | credibility scorecard + avoidance radar | `trust_calc.py` | forensic accounting, tone analysis, promise-vs-actual reconciliation | track record + transcript data | may call trust calculators; cannot invent promises/transcripts |
+| 8 | Writer | plan, Metrics, debate, due-diligence, management track, quality notes | report draft (Markdown) | none | financial writing | Metrics object only for numbers | must cite computed values; renders all artifacts faithfully |
+| 9 | Reviewer | draft, Metrics, rubric | scored review + defect list | `quality_gates.py` (read-only run) | critical reading, compliance | rubric in role file | cannot edit the draft; cannot pass/fail gates itself |
+| 10 | Editor-in-Chief | draft, review, gate results | accept / revise-with-instructions | none | editorial judgment | review + gate output | cannot override a failed gate; only the Owner can |
 
 ## 4. Division of work, dependencies, handoffs
 
@@ -79,19 +82,24 @@ lives in the harness, and numbers live in deterministic calculators.**
   number not in the shared inputs.
 - 3→6: the Due-Diligence Analyst reads the competitor KPI table (from the data pack)
   and the company's own metrics to flag outliers.
-- 4/5/6→7: the Writer receives the plan + Metrics + debate + due-diligence artifacts;
-  the contract forbids any number not in Metrics or quoted from the pack with units.
-- 7→8: Reviewer is independent from the Writer (separate prompt, no shared context
+- 3→7: the Management Tracker reconciles guidance-vs-actuals and scans transcript
+  tones; its credibility/conservatism scores are computed by `trust_calc.py`, never by
+  hand.
+- 4/5/6/7→8: the Writer receives the plan + Metrics + debate + due-diligence +
+  management-track artifacts; the contract forbids any number not in Metrics or quoted
+  from the pack with units.
+- 8→9: Reviewer is independent from the Writer (separate prompt, no shared context
   beyond the artifact) to avoid self-approval.
-- 8→9: the Editor's revise instruction must reference Reviewer defects, keeping loops
+- 9→10: the Editor's revise instruction must reference Reviewer defects, keeping loops
   concrete and convergent.
-- 9→gates→publish: only the harness can publish.
+- 10→gates→publish: only the harness can publish.
 
 ## 5. Deterministic code
 
 | Module | What it computes / checks |
 |---|---|
 | `harness/deterministic/finance_calc.py` | YoY growth, margins, DuPont ROE decomposition, FCF, P/E-P/B-P/S, 2-stage DCF-lite; fixed rounding rules (2 dp, banker's rounding disabled) |
+| `harness/deterministic/trust_calc.py` | management promise-vs-actual deviation, credibility/conservatism scores, earnings-call tone-shift & evasion radar |
 | `harness/quality_gates.py` | required sections present; disclaimer present; no placeholder tokens; every Key-Metrics figure matches Metrics within tolerance |
 | `harness/orchestrator.py` | stage state machine, retry, loop bound, checkpoint/recovery, audit log |
 

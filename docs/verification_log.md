@@ -75,6 +75,26 @@ shows one full revise loop before acceptance — see `state/run.log`:
 3. Writer v2 adds channel-inventory and sample-data risks → Reviewer all-5s →
    Editor `accept` → gates pass → publish.
 
+## 9. Fourth iteration — management credibility tracking
+
+A "words vs. deeds" dimension was added (commit `...`):
+
+1. **Promise-vs-actual scorecard (历史画饼率积分卡)** — `trust_calc.credibility_score`
+   reconciles 3–5 years of guidance against actuals, producing a signed deviation per
+   promise, a recency-weighted **credibility score** (0–100), and a **conservatism
+   score** (0–100, how much guidance understates delivery).
+2. **Earnings-call avoidance radar (回避雷达)** — `trust_calc.tone_shift_scan` detects
+   tone progression (bullish → neutral → cautious → evasive) on the same topic, flags
+   evasive answers, and computes the growth change before vs. after the shift
+   (`lead_growth_decay_pct`), so a "turned cautious then slowed down" pattern is
+   surfaced as an investor warning.
+3. **New agent `management_tracker`** (`agents/management_tracker.md`) + `TRACK` stage
+   in the orchestrator. The report gained §10 (scorecard + radar + warning callout).
+
+Sample output: credibility 51/100, conservatism 21/100, mean deviation −14.4%, three
+channel-inventory tone shifts ending in an evasive answer. Tests expanded to 30 (all
+pass).
+
 ## 8. Third iteration — debate, due-diligence, and richer overview
 
 After the second delivery, four extensions were added (commit

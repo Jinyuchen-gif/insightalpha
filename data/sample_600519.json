@@ -72,5 +72,28 @@
     "Luzhou Laojiao": {"revenue_growth_pct": 12.0, "net_margin_pct": 42.0, "inventory_days": 320, "channel_inventory_months": 2.8, "capex_revenue_pct": 5.5, "receivables_days": 22},
     "Shanxi Fenjiu": {"revenue_growth_pct": 18.0, "net_margin_pct": 30.0, "inventory_days": 180, "channel_inventory_months": 2.1, "capex_revenue_pct": 4.2, "receivables_days": 18},
     "Company": {"revenue_growth_pct": 16.84, "net_margin_pct": 49.52, "inventory_days": 400, "channel_inventory_months": 1.8, "capex_revenue_pct": 2.7, "receivables_days": 8}
+  },
+  "management_track_record": {
+    "_comment": "synthetic 5-year management promises vs actuals for the credibility scorecard",
+    "promises": [
+      {"year": "2021", "item": "Revenue growth", "guidance_pct": 15.0, "actual_pct": 11.9, "source": "FY2021 annual report outlook"},
+      {"year": "2021", "item": "Series-liquor revenue", "guidance_pct": 30.0, "actual_pct": 26.0, "source": "earnings call (Q3)"},
+      {"year": "2022", "item": "Revenue growth", "guidance_pct": 15.0, "actual_pct": 16.9, "source": "FY2022 annual report outlook"},
+      {"year": "2022", "item": "Direct-channel mix", "guidance_pct": 45.0, "actual_pct": 39.0, "source": "investor day"},
+      {"year": "2023", "item": "Revenue growth", "guidance_pct": 15.0, "actual_pct": 18.0, "source": "FY2023 annual report outlook"},
+      {"year": "2023", "item": "Moutai 1935 sales", "guidance_pct": 40.0, "actual_pct": 22.0, "source": "earnings call (Q1)"},
+      {"year": "2024", "item": "Revenue growth", "guidance_pct": 15.0, "actual_pct": 15.7, "source": "FY2024 annual report outlook"},
+      {"year": "2024", "item": "International expansion", "guidance_pct": 20.0, "actual_pct": 8.0, "source": "earnings call (H1)"}
+    ]
+  },
+  "earnings_calls": {
+    "_comment": "synthetic tone-shift sequence from earnings-call transcripts (tone: bullish|neutral|cautious|evasive)",
+    "transcripts": [
+      {"period": "2022H1", "topic": "Channel inventory", "tone": "bullish", "phrase": "Actively pushing channel expansion", "actual_growth_pct": 16.9},
+      {"period": "2022H2", "topic": "Channel inventory", "tone": "bullish", "phrase": "Proactively managing distributor network", "actual_growth_pct": 16.9},
+      {"period": "2023H1", "topic": "Channel inventory", "tone": "neutral", "phrase": "Closely monitoring channel stock", "actual_growth_pct": 18.0},
+      {"period": "2023H2", "topic": "Channel inventory", "tone": "cautious", "phrase": "Prudently evaluating channel dynamics", "actual_growth_pct": 18.0},
+      {"period": "2024H1", "topic": "Channel inventory", "tone": "evasive", "phrase": "Declined to comment on specific channel inventory levels", "actual_growth_pct": 15.7}
+    ]
   }
 }

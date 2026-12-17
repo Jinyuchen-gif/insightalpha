@@ -5,7 +5,7 @@ checkpoints, and recovery. Agents return artifacts; only the harness routes them
 and only the harness may publish.
 
 Stages: PLAN -> COLLECT -> COMPUTE -> DEBATE (bull vs bear) -> DD (due diligence)
-        -> DRAFT -> REVIEW -> DECIDE
+        -> TRACK (management credibility) -> DRAFT -> REVIEW -> DECIDE
         -> (revise loop back to DRAFT, at most MAX_REVISIONS) -> GATES -> PUBLISH
 """
 
@@ -19,8 +19,8 @@ from harness.quality_gates import run_gates
 
 MAX_REVISIONS = 2          # hard bound enforced here, not by the agents
 AGENT_RETRIES = 1          # retry a failed agent call once before halting
-STAGES = ["PLAN", "COLLECT", "COMPUTE", "DEBATE", "DD", "DRAFT", "REVIEW", "DECIDE",
-          "GATES", "PUBLISH"]
+STAGES = ["PLAN", "COLLECT", "COMPUTE", "DEBATE", "DD", "TRACK", "DRAFT", "REVIEW",
+          "DECIDE", "GATES", "PUBLISH"]
 
 
 class HaltError(Exception):
@@ -131,6 +131,18 @@ class Orchestrator:
                      f"{len(dd.get('watchlist', []))} watchlist items")
             self.checkpoint("DD")
 
+        # TRACK (management credibility: scorecard + avoidance radar) ---------
+        if not self.done("TRACK"):
+            track = self.call_agent("management_tracker", {
+                "track_record": data_pack.get("management_track_record", {}),
+                "earnings_calls": data_pack.get("earnings_calls", {})})
+            art["management_track"] = track
+            sc = track.get("scorecard", {})
+            self.log(f"management_tracker: credibility {sc.get('credibility_score')}, "
+                     f"conservatism {sc.get('conservatism_score')}, "
+                     f"{len(track.get('avoidance_radar', {}).get('shifts', []))} tone shifts")
+            self.checkpoint("TRACK")
+
         # DRAFT -> REVIEW -> DECIDE, bounded revision loop ------------------
         # These three stages re-run together on resume if not all completed.
         decision = None
@@ -143,6 +155,7 @@ class Orchestrator:
                     "data_quality_notes": art["validation"]["notes"],
                     "debate": art.get("debate", {}),
                     "due_diligence": art.get("due_diligence", {}),
+                    "management_track": art.get("management_track", {}),
                     "revision_count": self.state["revision_count"],
                     "revision_instructions": art.get("revision_instructions", ""),
                 })

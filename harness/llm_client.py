@@ -13,6 +13,7 @@ import os
 import urllib.request
 
 from harness.deterministic import finance_calc as fc
+from harness.deterministic import trust_calc as tc
 from harness.quality_gates import DISCLAIMER, METRIC_ROWS
 
 
@@ -216,6 +217,7 @@ class MockLLMClient:
         instructions = payload.get("revision_instructions", "")
         debate = payload.get("debate", {})
         dd = payload.get("due_diligence", {})
+        track = payload.get("management_track", {})
         company, ticker = pack["company"], pack["ticker"]
         years = sorted(pack["financials"].keys())
         f_latest = pack["financials"][years[-1]]
@@ -354,6 +356,34 @@ class MockLLMClient:
             f"{v.get('inventory_days','')} | {v.get('channel_inventory_months','')} |"
             for k, v in comp.items() if isinstance(v, dict))
 
+        # === Management credibility (scorecard + avoidance radar) ===
+        scorecard = track.get("scorecard", {})
+        radar = track.get("avoidance_radar", {})
+        track_warning = track.get("warning", "")
+
+        # scorecard details table
+        sc_details = scorecard.get("details", [])
+        sc_rows = "\n".join(
+            f"| {d['year']} | {d['item']} | {d['guidance']:.1f}% | {d['actual']:.1f}% | "
+            f"{d['deviation_pct']:+.1f}% | {d['source']} |" for d in sc_details)
+
+        # tone-shift / evasion rows
+        shifts = radar.get("shifts", [])
+        shift_rows = "\n".join(
+            f"| {s['topic']} | {s['from_tone']} → {s['to_tone']} | {s['period']} |"
+            for s in shifts)
+        evasion = radar.get("evasion_flags", [])
+        evasion_rows = "\n".join(
+            f"| {e['period']} | {e['topic']} | *\"{e['phrase']}\"* |" for e in evasion)
+
+        # credibility gauge (ASCII)
+        cred = scorecard.get("credibility_score", 0.0)
+        cons = scorecard.get("conservatism_score", 0.0)
+        cred_bar = "█" * max(1, round(cred / 100 * 30))
+        cons_bar = "█" * max(1, round(cons / 100 * 30))
+
+        track_warning_block = (
+            f"\n\n> ⚠️ **预警：** {track_warning}" if track_warning else "")
         md = f"""# {company} ({ticker}) — Equity Research Report
 
 > **InsightAlpha Research** · DeepDive Coverage · {pack['market']['price_date']}
@@ -563,11 +593,51 @@ converted each into a checkable future signal.
 |---|---|---|---|
 {watch_rows}
 
-## 10. Monitoring Plan
+## 10. Management Credibility — Words vs. Deeds
+
+The Management Tracker agent reconciled 3–5 years of guidance against actuals, and
+scanned earnings-call transcripts for tone shifts and evasion.{track_warning_block}
+
+### 10.1 Promise-vs-actual scorecard (历史画饼率积分卡)
+
+**Credibility score: {cred:.0f}/100** &nbsp;|&nbsp; **Conservatism score: {cons:.0f}/100**
+&nbsp;|&nbsp; Mean deviation: {scorecard.get('mean_deviation_pct', 0.0):+.1f}%
+
+Credibility: `{cred_bar}` {cred:.0f}/100
+
+Conservatism: `{cons_bar}` {cons:.0f}/100
+
+| Year | Promise | Guidance | Actual | Deviation | Source |
+|---|---|---|---|---|---|
+{sc_rows}
+
+*Deviation = (actual − guidance)/guidance. Negative = over-promised; positive = under-promised (conservative).*
+
+### 10.2 Earnings-call avoidance radar (回避雷达)
+
+Tone progression toward caution/evasion on the same topic is a leading signal.
+
+**Tone shifts detected:**
+
+| Topic | Tone change | Period |
+|---|---|---|
+{shift_rows}
+
+**Evasive answers:**
+
+| Period | Topic | Quote |
+|---|---|---|
+{evasion_rows}
+
+**Growth after the shift:** {radar.get('lead_growth_decay_pct', 0.0):+.1f}pp vs. before
+(a negative number means growth decelerated after management went cautious).
+
+## 11. Monitoring Plan
 
 Re-run this workflow after each earnings release: refresh the data pack, recompute all
 metrics deterministically, and flag any metric that moves more than 2 percentage points
-versus this baseline. The §9 watchlist is your pre-emptive checklist between refreshes.
+versus this baseline. The §9 watchlist is your pre-emptive checklist between refreshes;
+the §10 radar flags management-tone changes that historically precede volatility.
 
 {DISCLAIMER}
 """
@@ -696,6 +766,32 @@ versus this baseline. The §9 watchlist is your pre-emptive checklist between re
 
         return {"anomalies": anomalies, "watchlist": watchlist}
 
+    def _management_tracker(self, payload: dict) -> dict:
+        """Score management credibility + detect tone-shift / evasion signals."""
+        promises = payload.get("track_record", {}).get("promises", [])
+        transcripts = payload.get("earnings_calls", {}).get("transcripts", [])
+
+        scorecard = tc.credibility_score(promises) if promises else {
+            "credibility_score": 50.0, "conservatism_score": 50.0,
+            "mean_deviation_pct": 0.0, "details": []}
+        radar = tc.tone_shift_scan(transcripts) if transcripts else {
+            "shifts": [], "evasion_flags": [], "lead_growth_decay_pct": 0.0,
+            "first_shift_period": None}
+
+        # compose an actionable warning sentence (deterministic)
+        warning = ""
+        if radar.get("evasion_flags") and radar.get("lead_growth_decay_pct", 0) < 0:
+            warning = (
+                "Management turned evasive on channel inventory while growth decelerated "
+                f"by {abs(radar['lead_growth_decay_pct']):.1f}pp after the shift — treat "
+                "the next channel-stock disclosure as a key de-risking signal.")
+        elif radar.get("shifts"):
+            warning = (
+                "A tone shift toward caution was detected but has not yet been followed "
+                "by a confirmed growth slowdown; monitor the next quarter.")
+
+        return {"scorecard": scorecard, "avoidance_radar": radar, "warning": warning}
+
     # -- Stage 5: review ------------------------------------------------------ #
     def _reviewer(self, payload: dict) -> dict:
         draft = payload["draft"]
@@ -706,6 +802,10 @@ versus this baseline. The §9 watchlist is your pre-emptive checklist between re
             defects.append("missing bull/bear divergence-focus table")
         if "Watchlist" not in draft:
             defects.append("missing action-oriented due-diligence watchlist")
+        if "Promise-vs-actual scorecard" not in draft:
+            defects.append("missing management credibility scorecard")
+        if "avoidance radar" not in draft:
+            defects.append("missing earnings-call avoidance radar")
         scores = {"numeric_fidelity": 5, "analytic_logic": 5,
                   "balance": 4 if defects else 5, "clarity": 5}
         return {"scores": scores, "defects": defects,
