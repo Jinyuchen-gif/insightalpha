@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kweichow Moutai Co., Ltd. (sample) (600519) — Equity Research</title>
+<style>/* InsightAlpha Research — BB institutional equity-research stylesheet.
+ * Deep-navy primary, hairline tables, light-gray cards, monospace right-aligned
+ * numerics, A/E markers, print-friendly (A4) with page-break control.
+ */
+
+:root {
+  --navy: #0b1f3a;          /* deep navy primary */
+  --navy-2: #12325e;
+  --accent: #1d4ed8;        /* BB blue accent */
+  --ink: #1a1d21;
+  --muted: #6b7280;
+  --line: #d7dce2;          /* hairline */
+  --card: #f5f7fa;          /* light-gray card */
+  --green: #16a34a;
+  --red: #dc2626;
+  --amber: #d97706;
+  --mono: "SFMono-Regular", "Roboto Mono", "Consolas", "Menlo", monospace;
+  --sans: -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: #fff;
+  color: var(--ink);
+  font-family: var(--sans);
+  line-height: 1.6;
+  font-size: 13px;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* ---------- page shell ---------- */
+.page {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 0 24px 48px;
+}
+
+/* ---------- header / masthead ---------- */
+.masthead {
+  background: var(--navy);
+  color: #fff;
+  padding: 20px 28px;
+  margin: 0 0 4px;
+}
+.masthead .brand {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.masthead .brand .dot { color: #60a5fa; }
+.masthead .sub {
+  color: #cbd5e1;
+  font-size: 12px;
+  margin-top: 2px;
+}
+
+/* ---------- first-page info strip ---------- */
+.info-strip {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--navy);
+  background: #fff;
+}
+.info-strip .cell {
+  padding: 12px 14px;
+  border-right: 1px solid var(--line);
+  min-height: 74px;
+}
+.info-strip .cell:last-child { border-right: none; }
+.info-strip .k {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+.info-strip .v {
+  font-family: var(--mono);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--navy);
+}
+.info-strip .v.small { font-size: 13px; }
+.rating-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 3px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .02em;
+}
+.rating-badge.overweight { background: #dcfce7; color: #166534; }
+.rating-badge.neutral { background: #fef3c7; color: #92400e; }
+.rating-badge.underweight { background: #fee2e2; color: #991b1b; }
+
+/* ---------- section headings ---------- */
+h1.title {
+  font-size: 20px;
+  margin: 24px 0 4px;
+  color: var(--navy);
+}
+h2.sec {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--navy);
+  border-bottom: 2px solid var(--navy);
+  padding-bottom: 6px;
+  margin: 28px 0 14px;
+  text-transform: uppercase;
+  letter-spacing: .03em;
+  break-after: avoid;
+}
+h3.sub {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--navy-2);
+  margin: 20px 0 8px;
+  break-after: avoid;
+}
+
+/* ---------- cards ---------- */
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 14px 16px;
+  margin: 12px 0;
+}
+
+/* ---------- thesis bullets ---------- */
+.thesis { list-style: none; margin: 0; padding: 0; }
+.thesis li {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  gap: 8px;
+}
+.thesis li:last-child { border-bottom: none; }
+.thesis .num {
+  font-family: var(--mono);
+  font-weight: 700;
+  color: var(--accent);
+  font-size: 14px;
+}
+.thesis .concl { font-weight: 600; color: var(--ink); }
+.thesis .evid { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 2px; }
+.thesis .cit { font-size: 11px; color: var(--accent); font-family: var(--mono); }
+.thesis .counter { font-size: 12px; color: var(--amber); margin-top: 4px; }
+.conf-bar {
+  display: inline-block;
+  height: 8px;
+  border-radius: 2px;
+  background: #e5e7eb;
+  width: 80px;
+  vertical-align: middle;
+  margin-left: 6px;
+}
+.conf-bar > span {
+  display: block;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+
+/* ---------- tables ---------- */
+table.bb {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  margin: 10px 0;
+}
+table.bb th {
+  text-align: left;
+  color: var(--navy);
+  font-weight: 700;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .03em;
+  border-bottom: 2px solid var(--navy);
+  padding: 8px 10px;
+  background: #fff;
+}
+table.bb td {
+  border-bottom: 1px solid var(--line);
+  padding: 7px 10px;
+}
+table.bb tr.total td {
+  border-top: 2px solid var(--navy);
+  font-weight: 700;
+}
+table.bb .num { text-align: right; font-family: var(--mono); }
+table.bb .num.neg { color: var(--green); }
+table.bb .num.pos { color: var(--red); }
+table.bb .tag {
+  display: inline-block;
+  font-size: 9px;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 2px;
+  vertical-align: middle;
+  margin-left: 4px;
+  letter-spacing: .03em;
+}
+.tag-a { background: #dbeafe; color: #1e40af; }
+.tag-e { background: #fef3c7; color: #92400e; }
+.tag-e::before { content: "A"; }
+.tag-a::before { content: "E"; }
+
+/* footer / source lines */
+.src {
+  font-size: 10px;
+  color: var(--muted);
+  margin: 4px 0 16px;
+  font-style: italic;
+}
+.src::before { content: "Source: "; }
+
+/* disclaimer + definitions */
+.legal {
+  font-size: 10px;
+  color: var(--muted);
+  border-top: 1px solid var(--line);
+  margin-top: 32px;
+  padding-top: 12px;
+}
+.legal h4 {
+  font-size: 11px;
+  color: var(--navy);
+  margin: 12px 0 4px;
+  text-transform: uppercase;
+  letter-spacing: .03em;
+}
+
+/* footer */
+.footer {
+  font-size: 10px;
+  color: var(--muted);
+  text-align: center;
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+  margin-top: 24px;
+}
+
+/* ---------- charts ---------- */
+.chart {
+  margin: 12px 0;
+  text-align: center;
+  break-inside: avoid;
+}
+.chart svg { max-width: 100%; height: auto; }
+
+/* ---------- TOC ---------- */
+.toc { column-count: 2; column-gap: 24px; }
+.toc a { display: block; padding: 3px 0; font-size: 12px; color: var(--navy-2); }
+
+/* ---------- what-if embed ---------- */
+.whatif-frame {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  margin: 14px 0;
+  overflow: hidden;
+}
+.whatif-frame iframe {
+  width: 100%;
+  height: 720px;
+  border: none;
+  display: block;
+}
+
+/* ---------- catalysts / risks ---------- */
+.cat-grid, .risk-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 10px 0;
+}
+.cat, .risk {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  border-radius: 4px;
+  padding: 10px 12px;
+}
+.risk.down { border-left-color: var(--red); }
+.risk.up { border-left-color: var(--green); }
+.cat .t, .risk .t { font-weight: 700; color: var(--navy); font-size: 12px; }
+.cat .d, .risk .d { font-size: 12px; color: var(--ink); margin-top: 3px; }
+.cat .h { font-size: 11px; color: var(--muted); margin-top: 3px; }
+
+/* ---------- print ---------- */
+@page {
+  size: A4;
+  margin: 16mm 14mm;
+}
+@media print {
+  body { font-size: 11px; }
+  .page { max-width: none; padding: 0; }
+  .masthead { break-after: avoid; }
+  h2.sec, h3.sub { break-after: avoid; }
+  table.bb { break-inside: avoid; }
+  table.bb tr { break-inside: avoid; }
+  .chart { break-inside: avoid; }
+  .card { break-inside: avoid; }
+  .thesis li { break-inside: avoid; }
+  .info-strip { break-inside: avoid; }
+  .cat, .risk { break-inside: avoid; }
+  .whatif-frame iframe { height: auto; }
+}
+</style>
+</head>
+<body>
+
+<!-- Masthead -->
+<div class="masthead">
+  <div class="brand">InsightAlpha<span class="dot">.</span> Research</div>
+  <div class="sub">Equity Research · 600519 · Baijiu (white liquor) — premium spirits · 生成于 2026-12-17T21:57:38</div>
+</div>
+
+<div class="page">
+
+  <!-- Cover / first-page info strip -->
+  <div class="info-strip">
+    <div class="cell">
+      <div class="k">评级</div>
+      <div class="v small"><span class="rating-badge underweight">Underweight</span></div>
+    </div>
+    <div class="cell">
+      <div class="k">目标价</div>
+      <div class="v">1162.52</div>
+      <div class="src" style="font-size:9px;margin:0;">CNY</div>
+    </div>
+    <div class="cell">
+      <div class="k">现价</div>
+      <div class="v">1528.00</div>
+      <div class="src" style="font-size:9px;margin:0;">2026-12-01</div>
+    </div>
+    <div class="cell">
+      <div class="k">上行空间</div>
+      <div class="v neg">-23.9%</div>
+    </div>
+    <div class="cell">
+      <div class="k">市值</div>
+      <div class="v small">1919474</div>
+      <div class="src" style="font-size:9px;margin:0;">CNY mn</div>
+    </div>
+    <div class="cell">
+      <div class="k">52周区间</div>
+      <div class="v small">1222–1834</div>
+    </div>
+  </div>
+
+  <!-- TOC -->
+  <h2 class="sec">目录</h2>
+  <div class="toc">
+    <a href="#exec">1. Executive Summary</a>
+    <a href="#thesis">2. Investment Thesis</a>
+    <a href="#valuation">3. Valuation</a>
+    <a href="#forecast">4. Financial Forecasts</a>
+    <a href="#industry">5. Industry</a>
+    <a href="#catrisk">6. Catalysts &amp; Risks</a>
+    <a href="#whatif">7. What-If</a>
+    <a href="#appendix">8. Appendix</a>
+  </div>
+
+  <!-- 1. Executive Summary -->
+  <h2 class="sec" id="exec">1. Executive Summary</h2>
+  <p style="font-size:13px;color:var(--ink);">
+    Kweichow Moutai Co., Ltd. (sample)（600519）为Baijiu (white liquor) — premium spirits龙头，本文基于合成样本数据，
+    通过确定性多智能体流程（数据采集 → 计算 → 多空辩论 → 尽职调查 → 言行一致性追踪 →
+    假设分支）生成。核心结论：营收在 2022–2024 年复合增速 16.84%，最新年度 ROE 36.85%（净利率 49.52% × 周转 0.58 × 杠杆 1.27）。
+    我们给予 <b>Underweight</b> 评级，目标价 <b>1162.52 CNY</b>
+    （对应 -23.9% 上行空间）。
+  </p>
+
+  <!-- Financial summary table -->
+  <h3 class="sub">财务摘要（A = 实际，E = 预测）</h3>
+  <table class="bb">
+    <thead>
+      <tr>
+        <th>年度</th>
+        <th class="num">营收 (CNY mn)</th>
+        <th class="num">YoY</th>
+        <th class="num">EPS (CNY)</th>
+        <th class="num">毛利率</th>
+        <th class="num">净利率</th>
+        <th class="num">ROE</th>
+        <th class="num">FCF (CNY mn)</th>
+      </tr>
+    </thead>
+    <tbody>
+      
+      <tr>
+        <td>2022<span class="tag tag-a"></span></td>
+        <td class="num">127554</td>
+        <td class="num ">—</td>
+        <td class="num">49.93</td>
+        <td class="num">91.8%</td>
+        <td class="num">49.2%</td>
+        <td class="num">31.8%</td>
+        <td class="num">49700</td>
+      </tr>
+      
+      <tr>
+        <td>2023<span class="tag tag-a"></span></td>
+        <td class="num">150560</td>
+        <td class="num pos">18.0%</td>
+        <td class="num">59.49</td>
+        <td class="num">92.0%</td>
+        <td class="num">49.6%</td>
+        <td class="num">34.8%</td>
+        <td class="num">63900</td>
+      </tr>
+      
+      <tr>
+        <td>2024<span class="tag tag-a"></span></td>
+        <td class="num">174144</td>
+        <td class="num pos">15.7%</td>
+        <td class="num">68.64</td>
+        <td class="num">92.1%</td>
+        <td class="num">49.5%</td>
+        <td class="num">36.9%</td>
+        <td class="num">73300</td>
+      </tr>
+      
+      <tr>
+        <td>2025E<span class="tag tag-e"></span></td>
+        <td class="num">203470</td>
+        <td class="num pos">16.8%</td>
+        <td class="num">80.20</td>
+        <td class="num">92.1%</td>
+        <td class="num">49.5%</td>
+        <td class="num">36.9%</td>
+        <td class="num">85644</td>
+      </tr>
+      
+    </tbody>
+  </table>
+  <div class="src">公司年度报告（合成）；InsightAlpha 估算</div>
+
+  <div class="card">
+    <b>关键倍数：</b>
+    P/E 22.26x ·
+    P/B 8.20x ·
+    P/S 11.02x ·
+    FCF 收益率 3.8% ·
+    营收 CAGR 16.84%
+  </div>
+
+  <!-- 2. Investment Thesis -->
+  <h2 class="sec" id="thesis">2. Investment Thesis</h2>
+  <ul class="thesis">
+    
+    <li>
+      <div class="num">1</div>
+      <div>
+        <div class="concl">营收在 2022–2024 年复合增速 16.84%，最新年度 ROE 36.85%（净利率 49.52% × 周转 0.58 × 杠杆 1.27）。</div>
+        <div class="evid">证据：revenue CAGR=16.84%, ROE=36.85%</div>
+        <div class="cit">引用 [C1]</div>
+        
+        <div class="evid">置信度 90%
+          <span class="conf-bar"><span style="width:90.0%"></span></span>
+        </div>
+      </div>
+    </li>
+    
+    <li>
+      <div class="num">2</div>
+      <div>
+        <div class="concl">盈利能力结构性占优：最新毛利率 92.08%、净利率 49.52%，源于稀缺原产地供给与超高端定价权。</div>
+        <div class="evid">证据：gross_margin=92.08%, net_margin=49.52%</div>
+        <div class="cit">引用 [C2]</div>
+        
+        <div class="evid">置信度 85%
+          <span class="conf-bar"><span style="width:85.0%"></span></span>
+        </div>
+      </div>
+    </li>
+    
+    <li>
+      <div class="num">3</div>
+      <div>
+        <div class="concl">自由现金流 73,300 CNY millions 支撑内生增长，FCF 收益率 3.8%。</div>
+        <div class="evid">证据：FCF=73300.0 (CNY mn)</div>
+        <div class="cit">引用 [C3]</div>
+        
+        <div class="evid">置信度 80%
+          <span class="conf-bar"><span style="width:80.0%"></span></span>
+        </div>
+      </div>
+    </li>
+    
+    <li>
+      <div class="num">4</div>
+      <div>
+        <div class="concl">两阶段 DCF-lite 公允价值 1162.52 CNY/股，相对现价1,528.00 隐含上行 -23.9%，评级 Underweight。</div>
+        <div class="evid">证据：dcf=1162.52, upside=-23.92%</div>
+        <div class="cit">引用 [C4]</div>
+        <div class="counter">⚠ 反方/风险：公允价值对永续增速与折现率高度敏感（见 WACC×g 矩阵）；若终端增速下修或折现率上修，上行空间可能收窄甚至转负。</div>
+        <div class="evid">置信度 70%
+          <span class="conf-bar"><span style="width:70.0%"></span></span>
+        </div>
+      </div>
+    </li>
+    
+  </ul>
+  <div class="src">InsightAlpha 多智能体综合判断（合成数据）</div>
+
+  <!-- 3. Valuation -->
+  <h2 class="sec" id="valuation">3. Valuation</h2>
+
+  <h3 class="sub">3.1 估值区间（Football Field）</h3>
+  <div class="chart"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 276" role="img" width="100%" style="max-width:680px;height:auto;"><rect x="204.04396999694325" y="40" width="125.74133728357907" height="22" fill="#c7d2fe" rx="3"/><rect x="265.4146386387328" y="37" width="3" height="28" fill="#2563eb"/><text x="142" y="55" text-anchor="end" font-size="12" fill="#1a1d21">DCF (两阶段)</text><text x="335.7853072805223" y="55" font-size="11" fill="#6b7280">988–1337</text><rect x="342.72863222742126" y="94" width="197.9787909426509" height="22" fill="#c7d2fe" rx="3"/><rect x="440.2180276987467" y="91" width="3" height="28" fill="#2563eb"/><text x="142" y="109" text-anchor="end" font-size="12" fill="#1a1d21">P/E (24x 目标)</text><text x="546.7074231700722" y="109" font-size="11" fill="#6b7280">1373–1922</text><rect x="183.57981612546735" y="148" width="201.47961782940268" height="22" fill="#c7d2fe" rx="3"/><rect x="282.8178223486718" y="145" width="3" height="28" fill="#2563eb"/><text x="142" y="163" text-anchor="end" font-size="12" fill="#1a1d21">P/B (6.5x)</text><text x="391.05943395487003" y="163" font-size="11" fill="#6b7280">931–1490</text><rect x="247.6258396231591" y="202" width="199.9220923761825" height="22" fill="#c7d2fe" rx="3"/><rect x="346.0886885027471" y="199" width="3" height="28" fill="#2563eb"/><text x="142" y="217" text-anchor="end" font-size="12" fill="#1a1d21">P/S (10x)</text><text x="453.5479319993416" y="217" font-size="11" fill="#6b7280">1109–1664</text><line x1="398.6841762875528" y1="32" x2="398.6841762875528" y2="224" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="4 3"/><text x="398.6841762875528" y="28" text-anchor="middle" font-size="11" fill="#dc2626" font-weight="600">现价 1,528</text><text x="150.0" y="266" text-anchor="middle" font-size="10" fill="#9ca3af">838</text><text x="380.00000000000006" y="266" text-anchor="middle" font-size="10" fill="#9ca3af">1,476</text><text x="610.0" y="266" text-anchor="middle" font-size="10" fill="#9ca3af">2,114</text><text x="380.0" y="246" text-anchor="middle" font-size="10" fill="#9ca3af">CNY/股</text></svg></div>
+  <div class="src">DCF-lite、P/E、P/B、P/S 多方法综合；InsightAlpha 估算</div>
+
+  <h3 class="sub">3.2 WACC × g 敏感性热力图</h3>
+  <div class="chart"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 238" role="img" width="100%" style="max-width:420px;height:auto;"><text x="115.0" y="30" text-anchor="middle" font-size="12" fill="#1a1d21">WACC 7.5%</text><text x="225.0" y="30" text-anchor="middle" font-size="12" fill="#1a1d21">WACC 9.0%</text><text x="335.0" y="30" text-anchor="middle" font-size="12" fill="#1a1d21">WACC 10.5%</text><text x="52" y="77.0" text-anchor="end" font-size="12" fill="#1a1d21">g=6.0%</text><rect x="60" y="50" width="106" height="42" rx="4" fill="rgb(99,78,167)"/><text x="113.0" y="75.0" text-anchor="middle" font-size="12" font-weight="600" fill="#ffffff">1,395</text><rect x="170" y="50" width="106" height="42" rx="4" fill="rgb(125,164,244)"/><text x="223.0" y="75.0" text-anchor="middle" font-size="12" font-weight="600" fill="#1a1d21">1,069</text><rect x="280" y="50" width="106" height="42" rx="4" fill="rgb(219,234,254)"/><text x="333.0" y="75.0" text-anchor="middle" font-size="12" font-weight="600" fill="#1a1d21">865</text><text x="52" y="123.0" text-anchor="end" font-size="12" fill="#1a1d21">g=8.0%</text><rect x="60" y="96" width="106" height="42" rx="4" fill="rgb(157,58,105)"/><text x="113.0" y="121.0" text-anchor="middle" font-size="12" font-weight="600" fill="#ffffff">1,520</text><rect x="170" y="96" width="106" height="42" rx="4" fill="rgb(81,132,239)"/><text x="223.0" y="121.0" text-anchor="middle" font-size="12" font-weight="600" fill="#1a1d21">1,163</text><rect x="280" y="96" width="106" height="42" rx="4" fill="rgb(184,208,250)"/><text x="333.0" y="121.0" text-anchor="middle" font-size="12" font-weight="600" fill="#1a1d21">939</text><text x="52" y="169.0" text-anchor="end" font-size="12" fill="#1a1d21">g=10.0%</text><rect x="60" y="142" width="106" height="42" rx="4" fill="rgb(220,38,38)"/><text x="113.0" y="167.0" text-anchor="middle" font-size="12" font-weight="600" fill="#ffffff">1,655</text><rect x="170" y="142" width="106" height="42" rx="4" fill="rgb(38,98,233)"/><text x="223.0" y="167.0" text-anchor="middle" font-size="12" font-weight="600" fill="#1a1d21">1,263</text><rect x="280" y="142" width="106" height="42" rx="4" fill="rgb(148,181,246)"/><text x="333.0" y="167.0" text-anchor="middle" font-size="12" font-weight="600" fill="#1a1d21">1,019</text><text x="225.0" y="230" text-anchor="middle" font-size="11" fill="#6b7280">公允价值（CNY/股），基准 1,163</text></svg></div>
+  <div class="src">两阶段 DCF-lite 公允价值（CNY/股），参数见附录</div>
+
+  <h3 class="sub">3.3 DCF 假设</h3>
+  <table class="bb">
+    <thead><tr><th>参数</th><th class="num">取值</th></tr></thead>
+    <tbody>
+      <tr><td>FCF (最新, CNY mn)</td><td class="num">73300</td></tr>
+      <tr><td>阶段一增速 g</td><td class="num">8.0%</td></tr>
+      <tr><td>阶段一年数</td><td class="num">5</td></tr>
+      <tr><td>永续增速</td><td class="num">2.5%</td></tr>
+      <tr><td>折现率 WACC</td><td class="num">9.0%</td></tr>
+      <tr><td>股本（百万股）</td><td class="num">1256.2</td></tr>
+    </tbody>
+  </table>
+  <div class="src">InsightAlpha DCF-lite 模型（合成）</div>
+
+  <h3 class="sub">3.4 同业估值对比</h3>
+  <table class="bb">
+    <thead><tr><th>公司</th><th class="num">P/E</th><th class="num">P/B</th></tr></thead>
+    <tbody>
+      
+      <tr>
+        <td>Company</td>
+        <td class="num">22.3x</td>
+        <td class="num">8.2x</td>
+      </tr>
+      
+      <tr>
+        <td>Wuliangye</td>
+        <td class="num">17.8x</td>
+        <td class="num">4.9x</td>
+      </tr>
+      
+      <tr>
+        <td>Luzhou Laojiao</td>
+        <td class="num">20.1x</td>
+        <td class="num">5.6x</td>
+      </tr>
+      
+      <tr>
+        <td>Shanxi Fenjiu</td>
+        <td class="num">19.3x</td>
+        <td class="num">6.2x</td>
+      </tr>
+      
+    </tbody>
+  </table>
+  <div class="src">同业对比（合成）；参考倍数仅用于示意</div>
+
+  <!-- 4. Financial Forecasts -->
+  <h2 class="sec" id="forecast">4. Financial Forecasts</h2>
+
+  <h3 class="sub">4.1 收入拆分</h3>
+  <div class="chart"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 340" role="img" width="100%" style="max-width:480px;height:auto;"><path d="M 160 160 L 160.0 50.0 A 110 110 0 1 1 84.7 240.2 Z" fill="#1d4ed8" stroke="#fff" stroke-width="2"/><path d="M 160 160 L 84.7 240.2 A 110 110 0 0 1 67.1 101.1 Z" fill="#2563eb" stroke="#fff" stroke-width="2"/><path d="M 160 160 L 67.1 101.1 A 110 110 0 0 1 160.0 50.0 Z" fill="#60a5fa" stroke="#fff" stroke-width="2"/><text x="160" y="156" text-anchor="middle" font-size="20" font-weight="700" fill="#1a1d21">100%</text><text x="160" y="178" text-anchor="middle" font-size="12" fill="#6b7280">收入拆分</text><rect x="320" y="78" width="14" height="14" rx="2" fill="#1d4ed8"/><text x="340" y="90" font-size="12" fill="#1a1d21">Moutai (flagship) 62%</text><rect x="320" y="108" width="14" height="14" rx="2" fill="#2563eb"/><text x="340" y="120" font-size="12" fill="#1a1d21">Series liquor 22%</text><rect x="320" y="138" width="14" height="14" rx="2" fill="#60a5fa"/><text x="340" y="150" font-size="12" fill="#1a1d21">Other (international & channels) 16%</text></svg></div>
+  <div class="src">分板块收入占比（合成）</div>
+
+  <h3 class="sub">4.2 利润率趋势</h3>
+  <div class="chart"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300" role="img" width="100%" style="max-width:480px;height:auto;"><line x1="50" y1="260.0" x2="450" y2="260.0" stroke="#e5e7eb" stroke-width="1"/><text x="44" y="264.0" text-anchor="end" font-size="10" fill="#9ca3af">47%</text><line x1="50" y1="145.0" x2="450" y2="145.0" stroke="#e5e7eb" stroke-width="1"/><text x="44" y="149.0" text-anchor="end" font-size="10" fill="#9ca3af">71%</text><line x1="50" y1="30.0" x2="450" y2="30.0" stroke="#e5e7eb" stroke-width="1"/><text x="44" y="34.0" text-anchor="end" font-size="10" fill="#9ca3af">94%</text><polyline points="50.0,41.3 250.0,40.1 450.0,39.8" fill="none" stroke="#2563eb" stroke-width="2"/><polyline points="50.0,250.2 250.0,247.9 450.0,248.5" fill="none" stroke="#16a34a" stroke-width="2"/><circle cx="50.0" cy="41.32594329567257" r="3" fill="#2563eb"/><circle cx="50.0" cy="250.19398848859518" r="3" fill="#16a34a"/><text x="50.0" y="278" text-anchor="middle" font-size="11" fill="#6b7280">2022</text><circle cx="250.0" cy="40.05116179918991" r="3" fill="#2563eb"/><circle cx="250.0" cy="247.88957578341507" r="3" fill="#16a34a"/><text x="250.0" y="278" text-anchor="middle" font-size="11" fill="#6b7280">2023</text><circle cx="450.0" cy="39.80601151140482" r="3" fill="#2563eb"/><circle cx="450.0" cy="248.47793647409932" r="3" fill="#16a34a"/><text x="450.0" y="278" text-anchor="middle" font-size="11" fill="#6b7280">2024</text><rect x="50" y="280" width="12" height="12" fill="#2563eb"/><text x="66" y="290" font-size="11" fill="#1a1d21">毛利率</text><rect x="130" y="280" width="12" height="12" fill="#16a34a"/><text x="146" y="290" font-size="11" fill="#1a1d21">净利率</text></svg></div>
+  <div class="src">毛利率 / 净利率三年趋势（合成）</div>
+
+  <h3 class="sub">4.3 PE Band</h3>
+  <div class="chart"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300" role="img" width="100%" style="max-width:480px;height:auto;"><line x1="50" y1="45.3333333333333" x2="450" y2="45.3333333333333" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="5 4"/><text x="456" y="49.3333333333333" font-size="10" fill="#dc2626">P/E 28x</text><line x1="50" y1="75.99999999999997" x2="450" y2="75.99999999999997" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="5 4"/><text x="456" y="79.99999999999997" font-size="10" fill="#2563eb">P/E 24x</text><line x1="50" y1="106.66666666666664" x2="450" y2="106.66666666666664" stroke="#16a34a" stroke-width="1.5" stroke-dasharray="5 4"/><text x="456" y="110.66666666666664" font-size="10" fill="#16a34a">P/E 20x</text><text x="50.0" y="278" text-anchor="middle" font-size="11" fill="#6b7280">2022</text><text x="250.0" y="278" text-anchor="middle" font-size="11" fill="#6b7280">2023</text><text x="450.0" y="278" text-anchor="middle" font-size="11" fill="#6b7280">2024</text><text x="250.0" y="292" text-anchor="middle" font-size="10" fill="#9ca3af">EPS 基准 68.64 CNY/股（合成）</text></svg></div>
+  <div class="src">P/E 20x / 24x / 28x 估值带（合成，EPS 基准）</div>
+
+  <!-- 5. Industry -->
+  <h2 class="sec" id="industry">5. Industry</h2>
+  <p>
+    Kweichow Moutai Co., Ltd. (sample) 所处行业为 <b>Baijiu (white liquor) — premium spirits</b>。高端白酒具备原产地稀缺供给与
+    多年陈酿周期构筑的进入壁垒，头部品牌享受显著定价权与毛利率溢价。渠道结构（直销 / 批发 /
+    零售免税）与库存周期是影响动销的核心变量。本文所有行业数据均为合成，仅用于演示多智能体
+    研究流程。
+  </p>
+  <div class="src">行业数据（合成）；InsightAlpha 整理</div>
+
+  <!-- 6. Catalysts & Risks -->
+  <h2 class="sec" id="catrisk">6. Catalysts &amp; Risks</h2>
+
+  <h3 class="sub">6.1 催化剂</h3>
+  <div class="cat-grid">
+    
+    <div class="cat">
+      <div class="t">直销渠道占比提升（i-Moutai）</div>
+      <div class="d">直销占比 44% 持续提升，渠道利润留存与毛利率同步改善。</div>
+      <div class="h">时点：未来 12–24 个月</div>
+    </div>
+    
+    <div class="cat">
+      <div class="t">超高端产品放量</div>
+      <div class="d">旗舰线与 1935 系列贡献主要增量，量价齐升支撑营收增速。</div>
+      <div class="h">时点：未来 12 个月</div>
+    </div>
+    
+    <div class="cat">
+      <div class="t">提价预期</div>
+      <div class="d">在营收 CAGR 16.84% 基础上，出厂价上移是核心上行催化剂。</div>
+      <div class="h">时点：事件驱动</div>
+    </div>
+    
+  </div>
+
+  <h3 class="sub">6.2 上行风险</h3>
+  <div class="risk-grid">
+    
+    <div class="risk up"><div class="t">超预期提价</div><div class="d">出厂价上调幅度与节奏超市场预期，毛利率进一步上移。</div></div>
+    
+    <div class="risk up"><div class="t">直销放量超预期</div><div class="d">i-Moutai GMV 加速，渠道库存风险下降。</div></div>
+    
+  </div>
+
+  <h3 class="sub">6.3 下行风险</h3>
+  <div class="risk-grid">
+    
+    <div class="risk down"><div class="t">渠道库存风险</div><div class="d">批发占比 41%，去库存可能扰动 1–2 个季度动销。</div></div>
+    
+    <div class="risk down"><div class="t">政策/禁奢风险</div><div class="d">监管或税收政策变化可能压缩高端白酒定价空间与毛利。</div></div>
+    
+    <div class="risk down"><div class="t">估值敏感性</div><div class="d">DCF 公允价值对折现率、永续增速高度敏感（见估值章节敏感性矩阵）。</div></div>
+    
+    <div class="risk down"><div class="t">样本数据警示</div><div class="d">全部数字为合成样本，仅用于原型演示，不代表真实公司。</div></div>
+    
+  </div>
+  <div class="src">InsightAlpha 风险识别（合成）</div>
+
+  <!-- 7. What-If -->
+  <h2 class="sec" id="whatif">7. What-If</h2>
+  <p>
+    以下假设分支支持交互式压力测试：拖动滑杆或切换情景，结论节点（营收、净利、FCF、毛利率、
+    DCF 公允价值）与目标价 / 评级实时重算，全部为本地确定性计算（0 Token，不调用大模型）。
+  </p>
+  <div class="whatif-frame">
+    <iframe src="whatif.html" title="What-If 假设分支"></iframe>
+  </div>
+  <div class="src">模型指纹 627cbe7d73f9a802；与 whatif_calc.py 传播逻辑一致</div>
+
+  <!-- 8. Appendix -->
+  <h2 class="sec" id="appendix">8. Appendix</h2>
+
+  <h3 class="sub">8.1 数据来源与引用</h3>
+  <table class="bb">
+    <thead><tr><th>ID</th><th>来源</th><th>说明</th></tr></thead>
+    <tbody>
+      
+      <tr><td>C1</td><td>公司年度报告（合成）</td><td>2022–2024 营收与 ROE</td></tr>
+      
+      <tr><td>C2</td><td>行业数据（合成）</td><td>高端白酒毛利率对标</td></tr>
+      
+      <tr><td>C3</td><td>现金流表（合成）</td><td>经营现金流与资本开支</td></tr>
+      
+      <tr><td>C4</td><td>InsightAlpha DCF-lite 模型</td><td>两阶段 DCF，参数见估值章节</td></tr>
+      
+      <tr><td>C5</td><td>同业对比（合成）</td><td>Wuliangye / Luzhou Laojiao / Shanxi Fenjiu</td></tr>
+      
+    </tbody>
+  </table>
+
+  <h3 class="sub">8.2 评级定义</h3>
+  <table class="bb">
+    <thead><tr><th>评级</th><th>定义</th></tr></thead>
+    <tbody>
+      
+      <tr><td><b>Overweight</b></td><td>预期未来 12 个月跑赢基准指数 ≥10%</td></tr>
+      
+      <tr><td><b>Neutral</b></td><td>预期未来 12 个月跑赢/跑输基准指数 <±10%</td></tr>
+      
+      <tr><td><b>Underweight</b></td><td>预期未来 12 个月跑输基准指数 ≥10%</td></tr>
+      
+    </tbody>
+  </table>
+
+  <!-- Legal / disclaimer -->
+  <div class="legal">
+    <h4>免责声明</h4>
+    <p>本报告由 InsightAlpha Research 的多智能体团队基于**合成样本数据**生成，所有数字均为演示性、非真实披露数据，不构成任何投资建议。</p>
+    <p>本报告不构成任何证券买卖要约或投资建议。投资者应独立判断并自行承担投资风险。</p>
+    <h4>数据来源</h4>
+    <p>全部数据为合成样本（synthetic sample data），不来自任何真实公司披露，仅用于
+      展示 AI 多智能体研究流程与报告版式。</p>
+    <h4>生成时间</h4>
+    <p>2026-12-17T21:57:38（Asia/Shanghai）</p>
+  </div>
+
+  <div class="footer">InsightAlpha Research · AI-native equity research · 由多智能体团队生成</div>
+
+</div>
+</body>
+</html>

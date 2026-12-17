@@ -67,6 +67,7 @@ def build():
         "FCF": fcf_latest,
         "Gross margin": gross_margin_latest,
         "DCF value": dcf_value,
+        "price": pack["market"]["price"],
         "revenue_latest": f["revenue"],
         "net_income_latest": f["net_income"],
         "ocf_latest": f["operating_cf"],

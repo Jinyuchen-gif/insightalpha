@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ meta.company }} ({{ meta.ticker }}) — Equity Research</title>
+<style>{{ css }}</style>
+</head>
+<body>
+
+<!-- Masthead -->
+<div class="masthead">
+  <div class="brand">InsightAlpha<span class="dot">.</span> Research</div>
+  <div class="sub">Equity Research · {{ meta.ticker }} · {{ meta.sector }} · 生成于 {{ generated_at }}</div>
+</div>
+
+<div class="page">
+
+  <!-- Cover / first-page info strip -->
+  <div class="info-strip">
+    <div class="cell">
+      <div class="k">评级</div>
+      <div class="v small"><span class="rating-badge {{ meta.rating|lower }}">{{ meta.rating }}</span></div>
+    </div>
+    <div class="cell">
+      <div class="k">目标价</div>
+      <div class="v">{{ "%.2f"|format(meta.target_price) }}</div>
+      <div class="src" style="font-size:9px;margin:0;">CNY</div>
+    </div>
+    <div class="cell">
+      <div class="k">现价</div>
+      <div class="v">{{ "%.2f"|format(meta.current_price) }}</div>
+      <div class="src" style="font-size:9px;margin:0;">{{ meta.price_date }}</div>
+    </div>
+    <div class="cell">
+      <div class="k">上行空间</div>
+      <div class="v {% if meta.upside_pct >= 0 %}pos{% else %}neg{% endif %}">{{ "%+.1f"|format(meta.upside_pct) }}%</div>
+    </div>
+    <div class="cell">
+      <div class="k">市值</div>
+      <div class="v small">{{ "%.0f"|format(meta.market_cap) }}</div>
+      <div class="src" style="font-size:9px;margin:0;">CNY mn</div>
+    </div>
+    <div class="cell">
+      <div class="k">52周区间</div>
+      <div class="v small">{{ "%.0f"|format(meta.w52_low) }}–{{ "%.0f"|format(meta.w52_high) }}</div>
+    </div>
+  </div>
+
+  <!-- TOC -->
+  <h2 class="sec">目录</h2>
+  <div class="toc">
+    <a href="#exec">1. Executive Summary</a>
+    <a href="#thesis">2. Investment Thesis</a>
+    <a href="#valuation">3. Valuation</a>
+    <a href="#forecast">4. Financial Forecasts</a>
+    <a href="#industry">5. Industry</a>
+    <a href="#catrisk">6. Catalysts &amp; Risks</a>
+    <a href="#whatif">7. What-If</a>
+    <a href="#appendix">8. Appendix</a>
+  </div>
+
+  <!-- 1. Executive Summary -->
+  <h2 class="sec" id="exec">1. Executive Summary</h2>
+  <p style="font-size:13px;color:var(--ink);">
+    {{ meta.company }}（{{ meta.ticker }}）为{{ meta.sector }}龙头，本文基于合成样本数据，
+    通过确定性多智能体流程（数据采集 → 计算 → 多空辩论 → 尽职调查 → 言行一致性追踪 →
+    假设分支）生成。核心结论：{% for t in thesis[:1] %}{{ t.conclusion }}{% endfor %}
+    我们给予 <b>{{ meta.rating }}</b> 评级，目标价 <b>{{ "%.2f"|format(meta.target_price) }} CNY</b>
+    （对应 {{ "%+.1f"|format(meta.upside_pct) }}% 上行空间）。
+  </p>
+
+  <!-- Financial summary table -->
+  <h3 class="sub">财务摘要（A = 实际，E = 预测）</h3>
+  <table class="bb">
+    <thead>
+      <tr>
+        <th>年度</th>
+        <th class="num">营收 (CNY mn)</th>
+        <th class="num">YoY</th>
+        <th class="num">EPS (CNY)</th>
+        <th class="num">毛利率</th>
+        <th class="num">净利率</th>
+        <th class="num">ROE</th>
+        <th class="num">FCF (CNY mn)</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in financial_summary.rows %}
+      <tr>
+        <td>{{ r.year }}<span class="tag tag-{{ r.tag|lower }}"></span></td>
+        <td class="num">{{ "%.0f"|format(r.revenue) }}</td>
+        <td class="num {% if r.revenue_yoy is not none and r.revenue_yoy >= 0 %}pos{% elif r.revenue_yoy is not none %}neg{% endif %}">{{ "%.1f%%"|format(r.revenue_yoy) if r.revenue_yoy is not none else "—" }}</td>
+        <td class="num">{{ "%.2f"|format(r.eps) }}</td>
+        <td class="num">{{ "%.1f%%"|format(r.gross_margin) }}</td>
+        <td class="num">{{ "%.1f%%"|format(r.net_margin) }}</td>
+        <td class="num">{{ "%.1f%%"|format(r.roe) }}</td>
+        <td class="num">{{ "%.0f"|format(r.fcf) }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <div class="src">公司年度报告（合成）；InsightAlpha 估算</div>
+
+  <div class="card">
+    <b>关键倍数：</b>
+    P/E {{ "%.2f"|format(financial_summary.pe) }}x ·
+    P/B {{ "%.2f"|format(financial_summary.pb) }}x ·
+    P/S {{ "%.2f"|format(financial_summary.ps) }}x ·
+    FCF 收益率 {{ "%.1f"|format(financial_summary.fcf_yield) }}% ·
+    营收 CAGR {{ "%.2f"|format(financial_summary.revenue_cagr) }}%
+  </div>
+
+  <!-- 2. Investment Thesis -->
+  <h2 class="sec" id="thesis">2. Investment Thesis</h2>
+  <ul class="thesis">
+    {% for t in thesis %}
+    <li>
+      <div class="num">{{ loop.index }}</div>
+      <div>
+        <div class="concl">{{ t.conclusion }}</div>
+        <div class="evid">证据：{{ t.evidence }}</div>
+        <div class="cit">引用 [{{ t.citation }}]</div>
+        {% if t.counter %}<div class="counter">⚠ 反方/风险：{{ t.counter }}</div>{% endif %}
+        <div class="evid">置信度 {{ "%.0f"|format(t.confidence * 100) }}%
+          <span class="conf-bar"><span style="width:{{ t.confidence * 100 }}%"></span></span>
+        </div>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  <div class="src">InsightAlpha 多智能体综合判断（合成数据）</div>
+
+  <!-- 3. Valuation -->
+  <h2 class="sec" id="valuation">3. Valuation</h2>
+
+  <h3 class="sub">3.1 估值区间（Football Field）</h3>
+  <div class="chart">{{ charts.football_field | safe }}</div>
+  <div class="src">DCF-lite、P/E、P/B、P/S 多方法综合；InsightAlpha 估算</div>
+
+  <h3 class="sub">3.2 WACC × g 敏感性热力图</h3>
+  <div class="chart">{{ charts.wacc_heatmap | safe }}</div>
+  <div class="src">两阶段 DCF-lite 公允价值（CNY/股），参数见附录</div>
+
+  <h3 class="sub">3.3 DCF 假设</h3>
+  <table class="bb">
+    <thead><tr><th>参数</th><th class="num">取值</th></tr></thead>
+    <tbody>
+      <tr><td>FCF (最新, CNY mn)</td><td class="num">{{ "%.0f"|format(valuation.dcf_assumptions.fcf_latest) }}</td></tr>
+      <tr><td>阶段一增速 g</td><td class="num">{{ "%.1f%%"|format(valuation.dcf_assumptions.growth_stage1) }}</td></tr>
+      <tr><td>阶段一年数</td><td class="num">{{ valuation.dcf_assumptions.years_stage1 }}</td></tr>
+      <tr><td>永续增速</td><td class="num">{{ "%.1f%%"|format(valuation.dcf_assumptions.growth_terminal) }}</td></tr>
+      <tr><td>折现率 WACC</td><td class="num">{{ "%.1f%%"|format(valuation.dcf_assumptions.discount) }}</td></tr>
+      <tr><td>股本（百万股）</td><td class="num">{{ "%.1f"|format(valuation.dcf_assumptions.shares) }}</td></tr>
+    </tbody>
+  </table>
+  <div class="src">InsightAlpha DCF-lite 模型（合成）</div>
+
+  <h3 class="sub">3.4 同业估值对比</h3>
+  <table class="bb">
+    <thead><tr><th>公司</th><th class="num">P/E</th><th class="num">P/B</th></tr></thead>
+    <tbody>
+      {% for name, v in valuation.peers.pe.items() %}
+      <tr>
+        <td>{{ name }}</td>
+        <td class="num">{{ "%.1f"|format(v) }}x</td>
+        <td class="num">{{ "%.1f"|format(valuation.peers.pb.get(name, 0)) }}x</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <div class="src">同业对比（合成）；参考倍数仅用于示意</div>
+
+  <!-- 4. Financial Forecasts -->
+  <h2 class="sec" id="forecast">4. Financial Forecasts</h2>
+
+  <h3 class="sub">4.1 收入拆分</h3>
+  <div class="chart">{{ charts.revenue_mix | safe }}</div>
+  <div class="src">分板块收入占比（合成）</div>
+
+  <h3 class="sub">4.2 利润率趋势</h3>
+  <div class="chart">{{ charts.margin_trend | safe }}</div>
+  <div class="src">毛利率 / 净利率三年趋势（合成）</div>
+
+  <h3 class="sub">4.3 PE Band</h3>
+  <div class="chart">{{ charts.pe_band | safe }}</div>
+  <div class="src">P/E 20x / 24x / 28x 估值带（合成，EPS 基准）</div>
+
+  <!-- 5. Industry -->
+  <h2 class="sec" id="industry">5. Industry</h2>
+  <p>
+    {{ meta.company }} 所处行业为 <b>{{ meta.sector }}</b>。高端白酒具备原产地稀缺供给与
+    多年陈酿周期构筑的进入壁垒，头部品牌享受显著定价权与毛利率溢价。渠道结构（直销 / 批发 /
+    零售免税）与库存周期是影响动销的核心变量。本文所有行业数据均为合成，仅用于演示多智能体
+    研究流程。
+  </p>
+  <div class="src">行业数据（合成）；InsightAlpha 整理</div>
+
+  <!-- 6. Catalysts & Risks -->
+  <h2 class="sec" id="catrisk">6. Catalysts &amp; Risks</h2>
+
+  <h3 class="sub">6.1 催化剂</h3>
+  <div class="cat-grid">
+    {% for c in catalysts %}
+    <div class="cat">
+      <div class="t">{{ c.title }}</div>
+      <div class="d">{{ c.detail }}</div>
+      <div class="h">时点：{{ c.horizon }}</div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <h3 class="sub">6.2 上行风险</h3>
+  <div class="risk-grid">
+    {% for r in risks.upside %}
+    <div class="risk up"><div class="t">{{ r.title }}</div><div class="d">{{ r.detail }}</div></div>
+    {% endfor %}
+  </div>
+
+  <h3 class="sub">6.3 下行风险</h3>
+  <div class="risk-grid">
+    {% for r in risks.downside %}
+    <div class="risk down"><div class="t">{{ r.title }}</div><div class="d">{{ r.detail }}</div></div>
+    {% endfor %}
+  </div>
+  <div class="src">InsightAlpha 风险识别（合成）</div>
+
+  <!-- 7. What-If -->
+  <h2 class="sec" id="whatif">7. What-If</h2>
+  <p>
+    以下假设分支支持交互式压力测试：拖动滑杆或切换情景，结论节点（营收、净利、FCF、毛利率、
+    DCF 公允价值）与目标价 / 评级实时重算，全部为本地确定性计算（0 Token，不调用大模型）。
+  </p>
+  <div class="whatif-frame">
+    <iframe src="whatif.html" title="What-If 假设分支"></iframe>
+  </div>
+  <div class="src">模型指纹 {{ whatif_model.meta.fingerprint }}；与 whatif_calc.py 传播逻辑一致</div>
+
+  <!-- 8. Appendix -->
+  <h2 class="sec" id="appendix">8. Appendix</h2>
+
+  <h3 class="sub">8.1 数据来源与引用</h3>
+  <table class="bb">
+    <thead><tr><th>ID</th><th>来源</th><th>说明</th></tr></thead>
+    <tbody>
+      {% for c in citations %}
+      <tr><td>{{ c.id }}</td><td>{{ c.source }}</td><td>{{ c.note }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <h3 class="sub">8.2 评级定义</h3>
+  <table class="bb">
+    <thead><tr><th>评级</th><th>定义</th></tr></thead>
+    <tbody>
+      {% for r in rating_defs %}
+      <tr><td><b>{{ r[0] }}</b></td><td>{{ r[1] }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <!-- Legal / disclaimer -->
+  <div class="legal">
+    <h4>免责声明</h4>
+    <p>{{ disclaimer }}</p>
+    <p>本报告不构成任何证券买卖要约或投资建议。投资者应独立判断并自行承担投资风险。</p>
+    <h4>数据来源</h4>
+    <p>全部数据为合成样本（synthetic sample data），不来自任何真实公司披露，仅用于
+      展示 AI 多智能体研究流程与报告版式。</p>
+    <h4>生成时间</h4>
+    <p>{{ generated_at }}（Asia/Shanghai）</p>
+  </div>
+
+  <div class="footer">InsightAlpha Research · AI-native equity research · 由多智能体团队生成</div>
+
+</div>
+</body>
+</html>

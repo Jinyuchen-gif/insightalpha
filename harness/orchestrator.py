@@ -236,10 +236,49 @@ class Orchestrator:
                         _json.dump(model, fh, ensure_ascii=False, indent=2)
                 self.log("published whatif_model.json")
 
+            # BB 版结构化报告：report_data.json + report.html + report.pdf
+            self._publish_bb_report(data_pack, art)
+
             self.checkpoint("PUBLISH")
             self.log(f"PUBLISHED {out_path}")
 
         return self.state["artifacts"]["output_path"]
+
+    def _publish_bb_report(self, data_pack, art):
+        """Build report_data.json (deterministic) and render BB HTML/PDF/MD.
+
+        Uses report_builder + render_report. Never calls the LLM; wraps errors so
+        a missing browser/renderer degrades gracefully to Markdown-only.
+        """
+        try:
+            from harness.deterministic import report_builder as rb
+            agents = {
+                "debate": art.get("debate", {}),
+                "due_diligence": art.get("due_diligence", {}),
+                "management_track": art.get("management_track", {}),
+                "what_if": art.get("what_if", {}),
+            }
+            report_data = rb.build_report_data(data_pack, art["metrics"], agents)
+            data_path = os.path.join(self.outputs_dir, "report_data.json")
+            import json as _json
+            with open(data_path, "w", encoding="utf-8") as fh:
+                _json.dump(report_data, fh, ensure_ascii=False, indent=2)
+
+            # render HTML / PDF / MD via render_report
+            import render_report as rr
+            result = rr.render(data_path, self.outputs_dir, do_pdf=True, do_md=True)
+            art["bb_report"] = {
+                "report_data": data_path,
+                "html": result["html"],
+                "pdf": result["pdf"],
+                "md": result["md"],
+                "pdf_ok": result["pdf_ok"],
+            }
+            self.log(f"bb_report: html={os.path.basename(result['html'])} "
+                     f"pdf={os.path.basename(result['pdf']) if result['pdf'] else 'n/a'} "
+                     f"md={os.path.basename(result['md'])}")
+        except Exception as e:  # noqa: BLE001 - degrade gracefully
+            self.log(f"bb_report render skipped: {e}")
 
 
 def run_pipeline(ticker: str, data_path: str, resume: bool = False) -> str:

@@ -889,6 +889,7 @@ the §10 radar flags management-tone changes that historically precede volatilit
             "FCF": m.get("fcf_latest", 0.0),
             "Gross margin": m.get("gross_margin_latest", 92.08),
             "DCF value": m.get("dcf_value", 0.0),
+            "price": pack["market"]["price"],
             # auxiliary inputs for the formulas:
             "revenue_latest": f["revenue"],
             "net_income_latest": f["net_income"],

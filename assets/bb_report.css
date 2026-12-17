@@ -1,0 +1,318 @@
+/* InsightAlpha Research — BB institutional equity-research stylesheet.
+ * Deep-navy primary, hairline tables, light-gray cards, monospace right-aligned
+ * numerics, A/E markers, print-friendly (A4) with page-break control.
+ */
+
+:root {
+  --navy: #0b1f3a;          /* deep navy primary */
+  --navy-2: #12325e;
+  --accent: #1d4ed8;        /* BB blue accent */
+  --ink: #1a1d21;
+  --muted: #6b7280;
+  --line: #d7dce2;          /* hairline */
+  --card: #f5f7fa;          /* light-gray card */
+  --green: #16a34a;
+  --red: #dc2626;
+  --amber: #d97706;
+  --mono: "SFMono-Regular", "Roboto Mono", "Consolas", "Menlo", monospace;
+  --sans: -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: #fff;
+  color: var(--ink);
+  font-family: var(--sans);
+  line-height: 1.6;
+  font-size: 13px;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* ---------- page shell ---------- */
+.page {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 0 24px 48px;
+}
+
+/* ---------- header / masthead ---------- */
+.masthead {
+  background: var(--navy);
+  color: #fff;
+  padding: 20px 28px;
+  margin: 0 0 4px;
+}
+.masthead .brand {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.masthead .brand .dot { color: #60a5fa; }
+.masthead .sub {
+  color: #cbd5e1;
+  font-size: 12px;
+  margin-top: 2px;
+}
+
+/* ---------- first-page info strip ---------- */
+.info-strip {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--navy);
+  background: #fff;
+}
+.info-strip .cell {
+  padding: 12px 14px;
+  border-right: 1px solid var(--line);
+  min-height: 74px;
+}
+.info-strip .cell:last-child { border-right: none; }
+.info-strip .k {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+.info-strip .v {
+  font-family: var(--mono);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--navy);
+}
+.info-strip .v.small { font-size: 13px; }
+.rating-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 3px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .02em;
+}
+.rating-badge.overweight { background: #dcfce7; color: #166534; }
+.rating-badge.neutral { background: #fef3c7; color: #92400e; }
+.rating-badge.underweight { background: #fee2e2; color: #991b1b; }
+
+/* ---------- section headings ---------- */
+h1.title {
+  font-size: 20px;
+  margin: 24px 0 4px;
+  color: var(--navy);
+}
+h2.sec {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--navy);
+  border-bottom: 2px solid var(--navy);
+  padding-bottom: 6px;
+  margin: 28px 0 14px;
+  text-transform: uppercase;
+  letter-spacing: .03em;
+  break-after: avoid;
+}
+h3.sub {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--navy-2);
+  margin: 20px 0 8px;
+  break-after: avoid;
+}
+
+/* ---------- cards ---------- */
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 14px 16px;
+  margin: 12px 0;
+}
+
+/* ---------- thesis bullets ---------- */
+.thesis { list-style: none; margin: 0; padding: 0; }
+.thesis li {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  gap: 8px;
+}
+.thesis li:last-child { border-bottom: none; }
+.thesis .num {
+  font-family: var(--mono);
+  font-weight: 700;
+  color: var(--accent);
+  font-size: 14px;
+}
+.thesis .concl { font-weight: 600; color: var(--ink); }
+.thesis .evid { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 2px; }
+.thesis .cit { font-size: 11px; color: var(--accent); font-family: var(--mono); }
+.thesis .counter { font-size: 12px; color: var(--amber); margin-top: 4px; }
+.conf-bar {
+  display: inline-block;
+  height: 8px;
+  border-radius: 2px;
+  background: #e5e7eb;
+  width: 80px;
+  vertical-align: middle;
+  margin-left: 6px;
+}
+.conf-bar > span {
+  display: block;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+
+/* ---------- tables ---------- */
+table.bb {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  margin: 10px 0;
+}
+table.bb th {
+  text-align: left;
+  color: var(--navy);
+  font-weight: 700;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .03em;
+  border-bottom: 2px solid var(--navy);
+  padding: 8px 10px;
+  background: #fff;
+}
+table.bb td {
+  border-bottom: 1px solid var(--line);
+  padding: 7px 10px;
+}
+table.bb tr.total td {
+  border-top: 2px solid var(--navy);
+  font-weight: 700;
+}
+table.bb .num { text-align: right; font-family: var(--mono); }
+table.bb .num.neg { color: var(--green); }
+table.bb .num.pos { color: var(--red); }
+table.bb .tag {
+  display: inline-block;
+  font-size: 9px;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 2px;
+  vertical-align: middle;
+  margin-left: 4px;
+  letter-spacing: .03em;
+}
+.tag-a { background: #dbeafe; color: #1e40af; }
+.tag-e { background: #fef3c7; color: #92400e; }
+.tag-e::before { content: "A"; }
+.tag-a::before { content: "E"; }
+
+/* footer / source lines */
+.src {
+  font-size: 10px;
+  color: var(--muted);
+  margin: 4px 0 16px;
+  font-style: italic;
+}
+.src::before { content: "Source: "; }
+
+/* disclaimer + definitions */
+.legal {
+  font-size: 10px;
+  color: var(--muted);
+  border-top: 1px solid var(--line);
+  margin-top: 32px;
+  padding-top: 12px;
+}
+.legal h4 {
+  font-size: 11px;
+  color: var(--navy);
+  margin: 12px 0 4px;
+  text-transform: uppercase;
+  letter-spacing: .03em;
+}
+
+/* footer */
+.footer {
+  font-size: 10px;
+  color: var(--muted);
+  text-align: center;
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+  margin-top: 24px;
+}
+
+/* ---------- charts ---------- */
+.chart {
+  margin: 12px 0;
+  text-align: center;
+  break-inside: avoid;
+}
+.chart svg { max-width: 100%; height: auto; }
+
+/* ---------- TOC ---------- */
+.toc { column-count: 2; column-gap: 24px; }
+.toc a { display: block; padding: 3px 0; font-size: 12px; color: var(--navy-2); }
+
+/* ---------- what-if embed ---------- */
+.whatif-frame {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  margin: 14px 0;
+  overflow: hidden;
+}
+.whatif-frame iframe {
+  width: 100%;
+  height: 720px;
+  border: none;
+  display: block;
+}
+
+/* ---------- catalysts / risks ---------- */
+.cat-grid, .risk-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 10px 0;
+}
+.cat, .risk {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  border-radius: 4px;
+  padding: 10px 12px;
+}
+.risk.down { border-left-color: var(--red); }
+.risk.up { border-left-color: var(--green); }
+.cat .t, .risk .t { font-weight: 700; color: var(--navy); font-size: 12px; }
+.cat .d, .risk .d { font-size: 12px; color: var(--ink); margin-top: 3px; }
+.cat .h { font-size: 11px; color: var(--muted); margin-top: 3px; }
+
+/* ---------- print ---------- */
+@page {
+  size: A4;
+  margin: 16mm 14mm;
+}
+@media print {
+  body { font-size: 11px; }
+  .page { max-width: none; padding: 0; }
+  .masthead { break-after: avoid; }
+  h2.sec, h3.sub { break-after: avoid; }
+  table.bb { break-inside: avoid; }
+  table.bb tr { break-inside: avoid; }
+  .chart { break-inside: avoid; }
+  .card { break-inside: avoid; }
+  .thesis li { break-inside: avoid; }
+  .info-strip { break-inside: avoid; }
+  .cat, .risk { break-inside: avoid; }
+  .whatif-frame iframe { height: auto; }
+}

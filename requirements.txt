@@ -1,1 +1,4 @@
 pytest>=8.0
+# Optional: jinja2 for the BB report renderer. If unavailable, render_report.py
+# falls back to harness/minitemplate.py (stdlib-only Jinja2-subset engine).
+jinja2>=3.1

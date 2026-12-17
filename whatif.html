@@ -6,17 +6,19 @@
 <title>InsightAlpha · What-If 假设分支</title>
 <style>
   :root {
-    --bg: #f7f8fa; --card: #ffffff; --ink: #1a1d21; --muted: #6b7280;
-    --line: #e5e7eb; --accent: #2563eb; --green: #16a34a; --red: #dc2626;
-    --yellow: #d97706; --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --bg: #f5f7fa; --card: #ffffff; --ink: #1a1d21; --muted: #6b7280;
+    --line: #d7dce2; --accent: #1d4ed8; --green: #16a34a; --red: #dc2626;
+    --yellow: #d97706; --navy: #0b1f3a; --navy-2: #12325e;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
   }
   * { box-sizing: border-box; }
   body { margin: 0; font-family: -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
          background: var(--bg); color: var(--ink); line-height: 1.55; }
-  header { background: #0f172a; color: #fff; padding: 20px 28px; }
+  header { background: var(--navy); color: #fff; padding: 20px 28px; }
   header h1 { margin: 0 0 4px; font-size: 20px; }
   header .sub { color: #cbd5e1; font-size: 13px; }
-  .wrap { max-width: 1080px; margin: 0 auto; padding: 24px 20px 60px; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 24px 20px 60px; }
   .banner { background: #eef2ff; border: 1px solid #c7d2fe; border-radius: 10px;
             padding: 12px 16px; font-size: 13px; color: #3730a3; margin-bottom: 20px; }
   .banner.warn { background: #fef3c7; border-color: #fcd34d; color: #92400e; }
@@ -24,7 +26,9 @@
   @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
   .panel { background: var(--card); border: 1px solid var(--line); border-radius: 12px;
            padding: 18px; box-shadow: 0 1px 2px rgba(16,24,40,.04); }
-  .panel h2 { margin: 0 0 12px; font-size: 15px; }
+  .panel h2 { margin: 0 0 12px; font-size: 15px; color: var(--navy);
+              border-bottom: 2px solid var(--navy); padding-bottom: 6px;
+              text-transform: uppercase; letter-spacing: .03em; }
   .knob { margin-bottom: 20px; }
   .knob .row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
   .knob label { font-weight: 600; font-size: 14px; }
@@ -55,6 +59,26 @@
           padding: 2px 10px; font-size: 12px; margin-right: 6px; font-family: var(--mono); }
   .note { font-size: 12px; color: var(--muted); margin-top: 8px; }
   .toolbar { display: flex; gap: 8px; align-items: center; margin-bottom: 14px; flex-wrap: wrap; }
+  /* BB 机构风联动面板 */
+  .linkage { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 16px; }
+  @media (max-width: 700px) { .linkage { grid-template-columns: 1fr; } }
+  .link-card { background: var(--card); border: 1px solid var(--line); border-top: 3px solid var(--navy);
+               border-radius: 8px; padding: 14px; }
+  .link-card h3 { margin: 0 0 10px; font-size: 13px; color: var(--navy); text-transform: uppercase; letter-spacing: .02em; }
+  .metric-row { display: flex; justify-content: space-between; padding: 5px 0; font-size: 13px;
+                border-bottom: 1px solid var(--line); }
+  .metric-row:last-child { border-bottom: none; }
+  .metric-row .k { color: var(--muted); }
+  .metric-row .v { font-family: var(--mono); font-weight: 700; }
+  .rating-badge { display: inline-block; padding: 3px 12px; border-radius: 3px; font-size: 12px; font-weight: 700; }
+  .rating-badge.overweight { background: #dcfce7; color: #166534; }
+  .rating-badge.neutral { background: #fef3c7; color: #92400e; }
+  .rating-badge.underweight { background: #fee2e2; color: #991b1b; }
+  .heatmap { margin-top: 12px; }
+  .heatmap svg { width: 100%; height: auto; }
+  .heatmap table { border-collapse: collapse; }
+  .heatmap td { border: 1px solid #fff; text-align: center; font-family: var(--mono);
+                font-size: 11px; padding: 6px; color: #fff; }
 </style>
 </head>
 <body>
@@ -102,6 +126,22 @@
           <thead><tr><th>分支</th><th id="compareHead"></th></tr></thead>
           <tbody id="compareBody"></tbody>
         </table>
+      </div>
+
+      <!-- BB 机构风：目标价 / 评级联动 + WACC×g 热力图 -->
+      <div class="panel" id="linkagePanel" style="margin-top:20px;">
+        <h2>目标价 · 评级 · 敏感性联动</h2>
+        <div class="linkage">
+          <div class="link-card">
+            <h3>估值联动</h3>
+            <div id="linkageMetrics"></div>
+          </div>
+          <div class="link-card">
+            <h3>WACC × g 敏感性（公允价值 CNY/股）</h3>
+            <div class="heatmap" id="heatmapBox"></div>
+          </div>
+        </div>
+        <div class="note">目标价 = DCF 公允价值；评级由隐含上行空间驱动（≥10% 增持，≤−10% 减持）。全部本地确定性计算，0 Token。</div>
       </div>
     </div>
   </div>
@@ -381,6 +421,78 @@ function recompute() {
     ? `已改动 ${changed.length} 项假设；所有变化均按依赖图本地传播（弹性/公式），未调用大模型。`
     : '当前为基准情景。拖动滑杆或点击情景查看 Diff。';
   renderGraphSummary(changed);
+  renderLinkage();
+}
+
+/* ---- BB 联动：目标价 / 评级 / WACC×g 热力图（0 Token 本地计算）---- */
+function computeDCF(discount, terminalGrowth) {
+  // 与 Python finance_calc.dcf_lite 一致（两阶段 DCF）
+  const a = CTX.dcf_assumptions;
+  return dcfLite(CTX.FCF, a.growth_stage1, a.years_stage1, terminalGrowth, discount, CTX.shares);
+}
+
+function renderLinkage() {
+  const discount = currentKnobValues['discount'] !== undefined ? currentKnobValues['discount'] : CTX.discount;
+  const terminalGrowth = currentKnobValues['terminal_growth'] !== undefined ? currentKnobValues['terminal_growth'] : CTX.terminal_growth;
+  const dcf = computeDCF(discount, terminalGrowth);
+  // 现价优先取 CTX.price；否则退回基准 DCF 值（此时“上行”表示相对基准的变化）
+  const currentPrice = CTX.price !== undefined ? CTX.price : (CTX['DCF value'] || CTX.dcf_value);
+  const baseDCF = CTX['DCF value'] || CTX.dcf_value;
+  const upside = (dcf / currentPrice - 1) * 100;
+  let rating = 'Overweight';
+  if (upside < -10) rating = 'Underweight';
+  else if (upside < 10) rating = 'Neutral';
+  const ratingCn = { Overweight: '增持', Neutral: '中性', Underweight: '减持' }[rating];
+  const cls = rating.toLowerCase();
+
+  const el = document.getElementById('linkageMetrics');
+  el.innerHTML = `
+    <div class="metric-row"><span class="k">DCF 公允价值（目标价）</span><span class="v">${fmt(dcf)} CNY</span></div>
+    <div class="metric-row"><span class="k">现价</span><span class="v">${fmt(currentPrice)} CNY</span></div>
+    <div class="metric-row"><span class="k">隐含上行空间</span><span class="v" style="color:${upside >= 0 ? 'var(--red)' : 'var(--green)'}">${upside >= 0 ? '+' : ''}${upside.toFixed(1)}%</span></div>
+    <div class="metric-row"><span class="k">评级</span><span class="v"><span class="rating-badge ${cls}">${rating} · ${ratingCn}</span></span></div>
+    <div class="metric-row"><span class="k">折现率 WACC</span><span class="v">${discount.toFixed(2)}%</span></div>
+    <div class="metric-row"><span class="k">永续增速 g</span><span class="v">${terminalGrowth.toFixed(2)}%</span></div>`;
+
+  renderHeatmap(discount, terminalGrowth);
+}
+
+function renderHeatmap(discount, terminalGrowth) {
+  // WACC×g：行 = 永续增速（±0.5pp），列 = 折现率（±1.5pp），相对当前值重算
+  const a = CTX.dcf_assumptions;
+  const gBase = terminalGrowth;
+  const dBase = discount;
+  const gRows = [gBase - 0.5, gBase, gBase + 0.5];
+  const dCols = [dBase - 1.5, dBase, dBase + 1.5];
+  const grid = gRows.map(g => dCols.map(d => computeDCF(d, g)));
+  const flat = grid.flat();
+  const vmin = Math.min(...flat), vmax = Math.max(...flat);
+  const cur = computeDCF(discount, terminalGrowth);
+
+  function color(v) {
+    const t = vmax > vmin ? (v - vmin) / (vmax - vmin) : 0.5;
+    // 蓝 -> 红 渐变（低值蓝，高值红）
+    let r, g, b;
+    if (t < 0.5) { const k = t / 0.5; r = Math.round(219 + (37 - 219) * k); g = Math.round(234 + (99 - 234) * k); b = Math.round(254 + (235 - 254) * k); }
+    else { const k = (t - 0.5) / 0.5; r = Math.round(37 + (220 - 37) * k); g = Math.round(99 + (38 - 99) * k); b = Math.round(235 + (38 - 235) * k); }
+    return `rgb(${r},${g},${b})`;
+  }
+
+  let html = '<table>';
+  html += '<tr><td></td>' + dCols.map(d => `<td style="background:var(--navy);color:#fff">WACC ${d.toFixed(1)}%</td>`).join('') + '</tr>';
+  gRows.forEach((g, i) => {
+    html += `<tr><td style="background:var(--navy);color:#fff;font-family:var(--mono)">g ${g.toFixed(1)}%</td>`;
+    dCols.forEach((d, j) => {
+      const v = grid[i][j];
+      const isCur = Math.abs(g - gBase) < 1e-9 && Math.abs(d - dBase) < 1e-9;
+      const txt = isCur ? 'white' : ((v - vmin) / (vmax - vmin) > 0.6 ? 'white' : '#1a1d21');
+      html += `<td style="background:${color(v)};${isCur ? 'border:2px solid var(--navy);' : ''}color:${txt};font-weight:${isCur ? 800 : 600}">${v.toFixed(0)}</td>`;
+    });
+    html += '</tr>';
+  });
+  html += '</table>';
+  html += `<div class="note">当前组合（WACC ${discount.toFixed(2)}% · g ${terminalGrowth.toFixed(2)}%）对应公允价值 <b>${cur.toFixed(2)}</b> CNY/股（粗框高亮）。</div>`;
+  document.getElementById('heatmapBox').innerHTML = html;
 }
 
 function resetAll() {

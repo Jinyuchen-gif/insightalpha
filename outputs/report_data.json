@@ -1,0 +1,702 @@
+{
+  "meta": {
+    "ticker": "600519",
+    "company": "Kweichow Moutai Co., Ltd. (sample)",
+    "sector": "Baijiu (white liquor) — premium spirits",
+    "rating": "Underweight",
+    "target_price": 1162.52,
+    "current_price": 1528.0,
+    "upside_pct": -23.92,
+    "market_cap": 1919473.6,
+    "price_date": "2026-12-01",
+    "currency": "CNY",
+    "w52_high": 1833.6,
+    "w52_low": 1222.4,
+    "analyst": "InsightAlpha Research (multi-agent)",
+    "ticker_abbrev": "600519"
+  },
+  "thesis": [
+    {
+      "conclusion": "营收在 2022–2024 年复合增速 16.84%，最新年度 ROE 36.85%（净利率 49.52% × 周转 0.58 × 杠杆 1.27）。",
+      "evidence": "revenue CAGR=16.84%, ROE=36.85%",
+      "citation": "C1",
+      "confidence": 0.9
+    },
+    {
+      "conclusion": "盈利能力结构性占优：最新毛利率 92.08%、净利率 49.52%，源于稀缺原产地供给与超高端定价权。",
+      "evidence": "gross_margin=92.08%, net_margin=49.52%",
+      "citation": "C2",
+      "confidence": 0.85
+    },
+    {
+      "conclusion": "自由现金流 73,300 CNY millions 支撑内生增长，FCF 收益率 3.8%。",
+      "evidence": "FCF=73300.0 (CNY mn)",
+      "citation": "C3",
+      "confidence": 0.8
+    },
+    {
+      "conclusion": "两阶段 DCF-lite 公允价值 1162.52 CNY/股，相对现价1,528.00 隐含上行 -23.9%，评级 Underweight。",
+      "evidence": "dcf=1162.52, upside=-23.92%",
+      "citation": "C4",
+      "confidence": 0.7,
+      "counter": "公允价值对永续增速与折现率高度敏感（见 WACC×g 矩阵）；若终端增速下修或折现率上修，上行空间可能收窄甚至转负。"
+    }
+  ],
+  "financial_summary": {
+    "years": [
+      "2022",
+      "2023",
+      "2024"
+    ],
+    "currency": "CNY mn",
+    "rows": [
+      {
+        "year": "2022",
+        "tag": "A",
+        "revenue": 127554,
+        "revenue_yoy": null,
+        "eps": 49.93,
+        "gross_margin": 91.77,
+        "net_margin": 49.17,
+        "roe": 31.75,
+        "fcf": 49700.0
+      },
+      {
+        "year": "2023",
+        "tag": "A",
+        "revenue": 150560,
+        "revenue_yoy": 18.04,
+        "eps": 59.49,
+        "gross_margin": 92.03,
+        "net_margin": 49.64,
+        "roe": 34.76,
+        "fcf": 63900.0
+      },
+      {
+        "year": "2024",
+        "tag": "A",
+        "revenue": 174144,
+        "revenue_yoy": 15.66,
+        "eps": 68.64,
+        "gross_margin": 92.08,
+        "net_margin": 49.52,
+        "roe": 36.85,
+        "fcf": 73300.0
+      },
+      {
+        "year": "2025E",
+        "tag": "E",
+        "revenue": 203469.85,
+        "revenue_yoy": 16.84,
+        "eps": 80.2,
+        "gross_margin": 92.08,
+        "net_margin": 49.52,
+        "roe": 36.85,
+        "fcf": 85643.72
+      }
+    ],
+    "pe": 22.26,
+    "pb": 8.2,
+    "ps": 11.02,
+    "ev_ebitda": null,
+    "fcf_yield": 3.82,
+    "revenue_cagr": 16.84,
+    "roe_latest": 36.85,
+    "fcf_latest": 73300.0
+  },
+  "valuation": {
+    "football_field": [
+      {
+        "method": "DCF (两阶段)",
+        "low": 988.14,
+        "mid": 1162.52,
+        "high": 1336.9
+      },
+      {
+        "method": "P/E (24x 目标)",
+        "low": 1372.8,
+        "mid": 1647.36,
+        "high": 1921.92
+      },
+      {
+        "method": "P/B (6.5x)",
+        "low": 931.38,
+        "mid": 1210.79,
+        "high": 1490.21
+      },
+      {
+        "method": "P/S (10x)",
+        "low": 1109.02,
+        "mid": 1386.28,
+        "high": 1663.53
+      }
+    ],
+    "wacc_x_g": {
+      "label_rows": [
+        "6.0%",
+        "8.0%",
+        "10.0%"
+      ],
+      "label_cols": [
+        "7.5%",
+        "9.0%",
+        "10.5%"
+      ],
+      "row_axis": "永续/阶段增速 g",
+      "col_axis": "折现率 WACC",
+      "matrix": [
+        [
+          1394.79,
+          1068.83,
+          865.28
+        ],
+        [
+          1520.11,
+          1162.52,
+          939.32
+        ],
+        [
+          1654.65,
+          1263.02,
+          1018.67
+        ]
+      ],
+      "base": 1162.52
+    },
+    "dcf_assumptions": {
+      "fcf_latest": 73300.0,
+      "growth_stage1": 8.0,
+      "years_stage1": 5,
+      "growth_terminal": 2.5,
+      "discount": 9.0,
+      "shares": 1256.2
+    },
+    "peers": {
+      "pe": {
+        "Company": 22.26,
+        "Wuliangye": 17.8,
+        "Luzhou Laojiao": 20.1,
+        "Shanxi Fenjiu": 19.3
+      },
+      "pb": {
+        "Company": 8.2,
+        "Wuliangye": 4.9,
+        "Luzhou Laojiao": 5.6,
+        "Shanxi Fenjiu": 6.2
+      }
+    }
+  },
+  "catalysts": [
+    {
+      "title": "直销渠道占比提升（i-Moutai）",
+      "detail": "直销占比 44% 持续提升，渠道利润留存与毛利率同步改善。",
+      "horizon": "未来 12–24 个月"
+    },
+    {
+      "title": "超高端产品放量",
+      "detail": "旗舰线与 1935 系列贡献主要增量，量价齐升支撑营收增速。",
+      "horizon": "未来 12 个月"
+    },
+    {
+      "title": "提价预期",
+      "detail": "在营收 CAGR 16.84% 基础上，出厂价上移是核心上行催化剂。",
+      "horizon": "事件驱动"
+    }
+  ],
+  "risks": {
+    "upside": [
+      {
+        "title": "超预期提价",
+        "detail": "出厂价上调幅度与节奏超市场预期，毛利率进一步上移。"
+      },
+      {
+        "title": "直销放量超预期",
+        "detail": "i-Moutai GMV 加速，渠道库存风险下降。"
+      }
+    ],
+    "downside": [
+      {
+        "title": "渠道库存风险",
+        "detail": "批发占比 41%，去库存可能扰动 1–2 个季度动销。"
+      },
+      {
+        "title": "政策/禁奢风险",
+        "detail": "监管或税收政策变化可能压缩高端白酒定价空间与毛利。"
+      },
+      {
+        "title": "估值敏感性",
+        "detail": "DCF 公允价值对折现率、永续增速高度敏感（见估值章节敏感性矩阵）。"
+      },
+      {
+        "title": "样本数据警示",
+        "detail": "全部数字为合成样本，仅用于原型演示，不代表真实公司。"
+      }
+    ]
+  },
+  "citations": [
+    {
+      "id": "C1",
+      "source": "公司年度报告（合成）",
+      "note": "2022–2024 营收与 ROE"
+    },
+    {
+      "id": "C2",
+      "source": "行业数据（合成）",
+      "note": "高端白酒毛利率对标"
+    },
+    {
+      "id": "C3",
+      "source": "现金流表（合成）",
+      "note": "经营现金流与资本开支"
+    },
+    {
+      "id": "C4",
+      "source": "InsightAlpha DCF-lite 模型",
+      "note": "两阶段 DCF，参数见估值章节"
+    },
+    {
+      "id": "C5",
+      "source": "同业对比（合成）",
+      "note": "Wuliangye / Luzhou Laojiao / Shanxi Fenjiu"
+    }
+  ],
+  "charts": {
+    "football_field": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 680 276\" role=\"img\" width=\"100%\" style=\"max-width:680px;height:auto;\"><rect x=\"204.04396999694325\" y=\"40\" width=\"125.74133728357907\" height=\"22\" fill=\"#c7d2fe\" rx=\"3\"/><rect x=\"265.4146386387328\" y=\"37\" width=\"3\" height=\"28\" fill=\"#2563eb\"/><text x=\"142\" y=\"55\" text-anchor=\"end\" font-size=\"12\" fill=\"#1a1d21\">DCF (两阶段)</text><text x=\"335.7853072805223\" y=\"55\" font-size=\"11\" fill=\"#6b7280\">988–1337</text><rect x=\"342.72863222742126\" y=\"94\" width=\"197.9787909426509\" height=\"22\" fill=\"#c7d2fe\" rx=\"3\"/><rect x=\"440.2180276987467\" y=\"91\" width=\"3\" height=\"28\" fill=\"#2563eb\"/><text x=\"142\" y=\"109\" text-anchor=\"end\" font-size=\"12\" fill=\"#1a1d21\">P/E (24x 目标)</text><text x=\"546.7074231700722\" y=\"109\" font-size=\"11\" fill=\"#6b7280\">1373–1922</text><rect x=\"183.57981612546735\" y=\"148\" width=\"201.47961782940268\" height=\"22\" fill=\"#c7d2fe\" rx=\"3\"/><rect x=\"282.8178223486718\" y=\"145\" width=\"3\" height=\"28\" fill=\"#2563eb\"/><text x=\"142\" y=\"163\" text-anchor=\"end\" font-size=\"12\" fill=\"#1a1d21\">P/B (6.5x)</text><text x=\"391.05943395487003\" y=\"163\" font-size=\"11\" fill=\"#6b7280\">931–1490</text><rect x=\"247.6258396231591\" y=\"202\" width=\"199.9220923761825\" height=\"22\" fill=\"#c7d2fe\" rx=\"3\"/><rect x=\"346.0886885027471\" y=\"199\" width=\"3\" height=\"28\" fill=\"#2563eb\"/><text x=\"142\" y=\"217\" text-anchor=\"end\" font-size=\"12\" fill=\"#1a1d21\">P/S (10x)</text><text x=\"453.5479319993416\" y=\"217\" font-size=\"11\" fill=\"#6b7280\">1109–1664</text><line x1=\"398.6841762875528\" y1=\"32\" x2=\"398.6841762875528\" y2=\"224\" stroke=\"#dc2626\" stroke-width=\"1.5\" stroke-dasharray=\"4 3\"/><text x=\"398.6841762875528\" y=\"28\" text-anchor=\"middle\" font-size=\"11\" fill=\"#dc2626\" font-weight=\"600\">现价 1,528</text><text x=\"150.0\" y=\"266\" text-anchor=\"middle\" font-size=\"10\" fill=\"#9ca3af\">838</text><text x=\"380.00000000000006\" y=\"266\" text-anchor=\"middle\" font-size=\"10\" fill=\"#9ca3af\">1,476</text><text x=\"610.0\" y=\"266\" text-anchor=\"middle\" font-size=\"10\" fill=\"#9ca3af\">2,114</text><text x=\"380.0\" y=\"246\" text-anchor=\"middle\" font-size=\"10\" fill=\"#9ca3af\">CNY/股</text></svg>",
+    "wacc_heatmap": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 420 238\" role=\"img\" width=\"100%\" style=\"max-width:420px;height:auto;\"><text x=\"115.0\" y=\"30\" text-anchor=\"middle\" font-size=\"12\" fill=\"#1a1d21\">WACC 7.5%</text><text x=\"225.0\" y=\"30\" text-anchor=\"middle\" font-size=\"12\" fill=\"#1a1d21\">WACC 9.0%</text><text x=\"335.0\" y=\"30\" text-anchor=\"middle\" font-size=\"12\" fill=\"#1a1d21\">WACC 10.5%</text><text x=\"52\" y=\"77.0\" text-anchor=\"end\" font-size=\"12\" fill=\"#1a1d21\">g=6.0%</text><rect x=\"60\" y=\"50\" width=\"106\" height=\"42\" rx=\"4\" fill=\"rgb(99,78,167)\"/><text x=\"113.0\" y=\"75.0\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"600\" fill=\"#ffffff\">1,395</text><rect x=\"170\" y=\"50\" width=\"106\" height=\"42\" rx=\"4\" fill=\"rgb(125,164,244)\"/><text x=\"223.0\" y=\"75.0\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"600\" fill=\"#1a1d21\">1,069</text><rect x=\"280\" y=\"50\" width=\"106\" height=\"42\" rx=\"4\" fill=\"rgb(219,234,254)\"/><text x=\"333.0\" y=\"75.0\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"600\" fill=\"#1a1d21\">865</text><text x=\"52\" y=\"123.0\" text-anchor=\"end\" font-size=\"12\" fill=\"#1a1d21\">g=8.0%</text><rect x=\"60\" y=\"96\" width=\"106\" height=\"42\" rx=\"4\" fill=\"rgb(157,58,105)\"/><text x=\"113.0\" y=\"121.0\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"600\" fill=\"#ffffff\">1,520</text><rect x=\"170\" y=\"96\" width=\"106\" height=\"42\" rx=\"4\" fill=\"rgb(81,132,239)\"/><text x=\"223.0\" y=\"121.0\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"600\" fill=\"#1a1d21\">1,163</text><rect x=\"280\" y=\"96\" width=\"106\" height=\"42\" rx=\"4\" fill=\"rgb(184,208,250)\"/><text x=\"333.0\" y=\"121.0\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"600\" fill=\"#1a1d21\">939</text><text x=\"52\" y=\"169.0\" text-anchor=\"end\" font-size=\"12\" fill=\"#1a1d21\">g=10.0%</text><rect x=\"60\" y=\"142\" width=\"106\" height=\"42\" rx=\"4\" fill=\"rgb(220,38,38)\"/><text x=\"113.0\" y=\"167.0\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"600\" fill=\"#ffffff\">1,655</text><rect x=\"170\" y=\"142\" width=\"106\" height=\"42\" rx=\"4\" fill=\"rgb(38,98,233)\"/><text x=\"223.0\" y=\"167.0\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"600\" fill=\"#1a1d21\">1,263</text><rect x=\"280\" y=\"142\" width=\"106\" height=\"42\" rx=\"4\" fill=\"rgb(148,181,246)\"/><text x=\"333.0\" y=\"167.0\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"600\" fill=\"#1a1d21\">1,019</text><text x=\"225.0\" y=\"230\" text-anchor=\"middle\" font-size=\"11\" fill=\"#6b7280\">公允价值（CNY/股），基准 1,163</text></svg>",
+    "revenue_mix": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 480 340\" role=\"img\" width=\"100%\" style=\"max-width:480px;height:auto;\"><path d=\"M 160 160 L 160.0 50.0 A 110 110 0 1 1 84.7 240.2 Z\" fill=\"#1d4ed8\" stroke=\"#fff\" stroke-width=\"2\"/><path d=\"M 160 160 L 84.7 240.2 A 110 110 0 0 1 67.1 101.1 Z\" fill=\"#2563eb\" stroke=\"#fff\" stroke-width=\"2\"/><path d=\"M 160 160 L 67.1 101.1 A 110 110 0 0 1 160.0 50.0 Z\" fill=\"#60a5fa\" stroke=\"#fff\" stroke-width=\"2\"/><text x=\"160\" y=\"156\" text-anchor=\"middle\" font-size=\"20\" font-weight=\"700\" fill=\"#1a1d21\">100%</text><text x=\"160\" y=\"178\" text-anchor=\"middle\" font-size=\"12\" fill=\"#6b7280\">收入拆分</text><rect x=\"320\" y=\"78\" width=\"14\" height=\"14\" rx=\"2\" fill=\"#1d4ed8\"/><text x=\"340\" y=\"90\" font-size=\"12\" fill=\"#1a1d21\">Moutai (flagship) 62%</text><rect x=\"320\" y=\"108\" width=\"14\" height=\"14\" rx=\"2\" fill=\"#2563eb\"/><text x=\"340\" y=\"120\" font-size=\"12\" fill=\"#1a1d21\">Series liquor 22%</text><rect x=\"320\" y=\"138\" width=\"14\" height=\"14\" rx=\"2\" fill=\"#60a5fa\"/><text x=\"340\" y=\"150\" font-size=\"12\" fill=\"#1a1d21\">Other (international & channels) 16%</text></svg>",
+    "margin_trend": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 480 300\" role=\"img\" width=\"100%\" style=\"max-width:480px;height:auto;\"><line x1=\"50\" y1=\"260.0\" x2=\"450\" y2=\"260.0\" stroke=\"#e5e7eb\" stroke-width=\"1\"/><text x=\"44\" y=\"264.0\" text-anchor=\"end\" font-size=\"10\" fill=\"#9ca3af\">47%</text><line x1=\"50\" y1=\"145.0\" x2=\"450\" y2=\"145.0\" stroke=\"#e5e7eb\" stroke-width=\"1\"/><text x=\"44\" y=\"149.0\" text-anchor=\"end\" font-size=\"10\" fill=\"#9ca3af\">71%</text><line x1=\"50\" y1=\"30.0\" x2=\"450\" y2=\"30.0\" stroke=\"#e5e7eb\" stroke-width=\"1\"/><text x=\"44\" y=\"34.0\" text-anchor=\"end\" font-size=\"10\" fill=\"#9ca3af\">94%</text><polyline points=\"50.0,41.3 250.0,40.1 450.0,39.8\" fill=\"none\" stroke=\"#2563eb\" stroke-width=\"2\"/><polyline points=\"50.0,250.2 250.0,247.9 450.0,248.5\" fill=\"none\" stroke=\"#16a34a\" stroke-width=\"2\"/><circle cx=\"50.0\" cy=\"41.32594329567257\" r=\"3\" fill=\"#2563eb\"/><circle cx=\"50.0\" cy=\"250.19398848859518\" r=\"3\" fill=\"#16a34a\"/><text x=\"50.0\" y=\"278\" text-anchor=\"middle\" font-size=\"11\" fill=\"#6b7280\">2022</text><circle cx=\"250.0\" cy=\"40.05116179918991\" r=\"3\" fill=\"#2563eb\"/><circle cx=\"250.0\" cy=\"247.88957578341507\" r=\"3\" fill=\"#16a34a\"/><text x=\"250.0\" y=\"278\" text-anchor=\"middle\" font-size=\"11\" fill=\"#6b7280\">2023</text><circle cx=\"450.0\" cy=\"39.80601151140482\" r=\"3\" fill=\"#2563eb\"/><circle cx=\"450.0\" cy=\"248.47793647409932\" r=\"3\" fill=\"#16a34a\"/><text x=\"450.0\" y=\"278\" text-anchor=\"middle\" font-size=\"11\" fill=\"#6b7280\">2024</text><rect x=\"50\" y=\"280\" width=\"12\" height=\"12\" fill=\"#2563eb\"/><text x=\"66\" y=\"290\" font-size=\"11\" fill=\"#1a1d21\">毛利率</text><rect x=\"130\" y=\"280\" width=\"12\" height=\"12\" fill=\"#16a34a\"/><text x=\"146\" y=\"290\" font-size=\"11\" fill=\"#1a1d21\">净利率</text></svg>",
+    "pe_band": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 480 300\" role=\"img\" width=\"100%\" style=\"max-width:480px;height:auto;\"><line x1=\"50\" y1=\"45.3333333333333\" x2=\"450\" y2=\"45.3333333333333\" stroke=\"#dc2626\" stroke-width=\"1.5\" stroke-dasharray=\"5 4\"/><text x=\"456\" y=\"49.3333333333333\" font-size=\"10\" fill=\"#dc2626\">P/E 28x</text><line x1=\"50\" y1=\"75.99999999999997\" x2=\"450\" y2=\"75.99999999999997\" stroke=\"#2563eb\" stroke-width=\"1.5\" stroke-dasharray=\"5 4\"/><text x=\"456\" y=\"79.99999999999997\" font-size=\"10\" fill=\"#2563eb\">P/E 24x</text><line x1=\"50\" y1=\"106.66666666666664\" x2=\"450\" y2=\"106.66666666666664\" stroke=\"#16a34a\" stroke-width=\"1.5\" stroke-dasharray=\"5 4\"/><text x=\"456\" y=\"110.66666666666664\" font-size=\"10\" fill=\"#16a34a\">P/E 20x</text><text x=\"50.0\" y=\"278\" text-anchor=\"middle\" font-size=\"11\" fill=\"#6b7280\">2022</text><text x=\"250.0\" y=\"278\" text-anchor=\"middle\" font-size=\"11\" fill=\"#6b7280\">2023</text><text x=\"450.0\" y=\"278\" text-anchor=\"middle\" font-size=\"11\" fill=\"#6b7280\">2024</text><text x=\"250.0\" y=\"292\" text-anchor=\"middle\" font-size=\"10\" fill=\"#9ca3af\">EPS 基准 68.64 CNY/股（合成）</text></svg>"
+  },
+  "whatif_model": {
+    "meta": {
+      "fingerprint": "627cbe7d73f9a802",
+      "direction_threshold": 1.0,
+      "rounding": "half-up to 2 decimals",
+      "note": "No LLM calls; all propagation is local and deterministic."
+    },
+    "context": {
+      "revenue_growth_pct": 16.84,
+      "gross_margin_pct": 92.08,
+      "capex_revenue_pct": 2.7,
+      "discount": 9.0,
+      "terminal_growth": 2.5,
+      "Revenue": 174144,
+      "Net income": 86228,
+      "FCF": 73300.0,
+      "Gross margin": 92.08,
+      "DCF value": 1162.52,
+      "price": 1528.0,
+      "revenue_latest": 174144,
+      "net_income_latest": 86228,
+      "ocf_latest": 78000,
+      "shares": 1256.2,
+      "dcf_assumptions": {
+        "growth_stage1": 8.0,
+        "years_stage1": 5,
+        "growth_terminal": 2.5,
+        "discount": 9.0
+      }
+    },
+    "nodes": [
+      {
+        "node": "Revenue",
+        "baseline": 174144.0,
+        "edges": [
+          {
+            "knob": "revenue_growth_pct",
+            "kind": "elasticity:1.0",
+            "is_cost": false
+          }
+        ]
+      },
+      {
+        "node": "Net income",
+        "baseline": 86228.0,
+        "edges": [
+          {
+            "knob": "revenue_growth_pct",
+            "kind": "elasticity:0.9",
+            "is_cost": false
+          },
+          {
+            "knob": "gross_margin_pct",
+            "kind": "formula:net_income_gm",
+            "is_cost": false
+          }
+        ]
+      },
+      {
+        "node": "FCF",
+        "baseline": 73300.0,
+        "edges": [
+          {
+            "knob": "revenue_growth_pct",
+            "kind": "elasticity:1.1",
+            "is_cost": false
+          },
+          {
+            "knob": "capex_revenue_pct",
+            "kind": "formula:fcf_capex",
+            "is_cost": true
+          }
+        ]
+      },
+      {
+        "node": "Gross margin",
+        "baseline": 92.08,
+        "edges": [
+          {
+            "knob": "gross_margin_pct",
+            "kind": "formula:gross_margin",
+            "is_cost": false
+          }
+        ]
+      },
+      {
+        "node": "DCF value",
+        "baseline": 1162.52,
+        "edges": [
+          {
+            "knob": "discount",
+            "kind": "formula:dcf_discount",
+            "is_cost": true
+          },
+          {
+            "knob": "terminal_growth",
+            "kind": "formula:dcf_terminal",
+            "is_cost": false
+          }
+        ]
+      }
+    ],
+    "knobs": [
+      {
+        "knob": "revenue_growth_pct",
+        "label": "营收增速",
+        "unit": "%",
+        "low": 5.0,
+        "high": 25.0,
+        "step": 0.5,
+        "baseline": 16.84
+      },
+      {
+        "knob": "gross_margin_pct",
+        "label": "毛利率",
+        "unit": "%",
+        "low": 85.0,
+        "high": 96.0,
+        "step": 0.5,
+        "baseline": 92.08
+      },
+      {
+        "knob": "capex_revenue_pct",
+        "label": "资本开支强度",
+        "unit": "%",
+        "low": 1.0,
+        "high": 10.0,
+        "step": 0.5,
+        "baseline": 2.7
+      },
+      {
+        "knob": "discount",
+        "label": "折现率",
+        "unit": "%",
+        "low": 7.0,
+        "high": 12.0,
+        "step": 0.25,
+        "baseline": 9.0
+      },
+      {
+        "knob": "terminal_growth",
+        "label": "永续增速",
+        "unit": "%",
+        "low": 1.0,
+        "high": 4.0,
+        "step": 0.25,
+        "baseline": 2.5
+      }
+    ],
+    "scenarios": [
+      {
+        "name": "竞品降价 20%",
+        "description": "高端竞品发起价格战，挤压公司提价空间与毛利",
+        "knobs": {
+          "gross_margin_pct": 88.0,
+          "revenue_growth_pct": 12.0
+        }
+      },
+      {
+        "name": "政策补贴退坡",
+        "description": "消费刺激政策退出，终端需求与渠道动销走弱",
+        "knobs": {
+          "revenue_growth_pct": 10.0
+        }
+      },
+      {
+        "name": "核心原料涨价",
+        "description": "红缨子高粱等原料成本上行，压缩毛利",
+        "knobs": {
+          "gross_margin_pct": 89.0
+        }
+      },
+      {
+        "name": "直销占比加速",
+        "description": "i-Moutai 直销放量，渠道利润留存与毛利率同步改善",
+        "knobs": {
+          "gross_margin_pct": 94.0,
+          "revenue_growth_pct": 20.0
+        }
+      }
+    ],
+    "reference": {
+      "revenue_growth_pct": {
+        "5.0": [
+          {
+            "node": "Revenue",
+            "baseline": 174144.0,
+            "branch": 51705.46,
+            "delta_pct": -70.31,
+            "flag": "red",
+            "confidence": 0.7
+          },
+          {
+            "node": "Net income",
+            "baseline": 86228.0,
+            "branch": 31664.72,
+            "delta_pct": -63.28,
+            "flag": "red",
+            "confidence": 0.7
+          },
+          {
+            "node": "FCF",
+            "baseline": 73300.0,
+            "branch": 16610.02,
+            "delta_pct": -77.34,
+            "flag": "red",
+            "confidence": 0.85
+          }
+        ],
+        "16.84": [
+          {
+            "node": "Revenue",
+            "baseline": 174144.0,
+            "branch": 174144.0,
+            "delta_pct": 0.0,
+            "flag": "yellow",
+            "confidence": 0.7
+          },
+          {
+            "node": "Net income",
+            "baseline": 86228.0,
+            "branch": 86228.0,
+            "delta_pct": 0.0,
+            "flag": "yellow",
+            "confidence": 0.7
+          },
+          {
+            "node": "FCF",
+            "baseline": 73300.0,
+            "branch": 73300.0,
+            "delta_pct": 0.0,
+            "flag": "yellow",
+            "confidence": 0.85
+          }
+        ],
+        "25.0": [
+          {
+            "node": "Revenue",
+            "baseline": 174144.0,
+            "branch": 258527.32,
+            "delta_pct": 48.46,
+            "flag": "green",
+            "confidence": 0.7
+          },
+          {
+            "node": "Net income",
+            "baseline": 86228.0,
+            "branch": 123832.42,
+            "delta_pct": 43.61,
+            "flag": "green",
+            "confidence": 0.7
+          },
+          {
+            "node": "FCF",
+            "baseline": 73300.0,
+            "branch": 112370.12,
+            "delta_pct": 53.3,
+            "flag": "green",
+            "confidence": 0.85
+          }
+        ]
+      },
+      "gross_margin_pct": {
+        "85.0": [
+          {
+            "node": "Net income",
+            "baseline": 86228.0,
+            "branch": 73898.6,
+            "delta_pct": -14.3,
+            "flag": "red",
+            "confidence": 0.7
+          },
+          {
+            "node": "Gross margin",
+            "baseline": 92.08,
+            "branch": 85.0,
+            "delta_pct": -7.69,
+            "flag": "red",
+            "confidence": 0.95
+          }
+        ],
+        "92.08": [
+          {
+            "node": "Net income",
+            "baseline": 86228.0,
+            "branch": 86228.0,
+            "delta_pct": 0.0,
+            "flag": "yellow",
+            "confidence": 0.7
+          },
+          {
+            "node": "Gross margin",
+            "baseline": 92.08,
+            "branch": 92.08,
+            "delta_pct": 0.0,
+            "flag": "yellow",
+            "confidence": 0.95
+          }
+        ],
+        "96.0": [
+          {
+            "node": "Net income",
+            "baseline": 86228.0,
+            "branch": 93054.44,
+            "delta_pct": 7.92,
+            "flag": "green",
+            "confidence": 0.7
+          },
+          {
+            "node": "Gross margin",
+            "baseline": 92.08,
+            "branch": 96.0,
+            "delta_pct": 4.26,
+            "flag": "green",
+            "confidence": 0.95
+          }
+        ]
+      },
+      "capex_revenue_pct": {
+        "1.0": [
+          {
+            "node": "FCF",
+            "baseline": 73300.0,
+            "branch": 76258.56,
+            "delta_pct": 4.04,
+            "flag": "green",
+            "confidence": 0.85
+          }
+        ],
+        "2.7": [
+          {
+            "node": "FCF",
+            "baseline": 73300.0,
+            "branch": 73298.11,
+            "delta_pct": -0.0,
+            "flag": "yellow",
+            "confidence": 0.85
+          }
+        ],
+        "10.0": [
+          {
+            "node": "FCF",
+            "baseline": 73300.0,
+            "branch": 60585.6,
+            "delta_pct": -17.35,
+            "flag": "red",
+            "confidence": 0.85
+          }
+        ]
+      },
+      "discount": {
+        "7.0": [
+          {
+            "node": "DCF value",
+            "baseline": 1162.52,
+            "branch": 1692.41,
+            "delta_pct": 45.58,
+            "flag": "green",
+            "confidence": 0.95
+          }
+        ],
+        "9.0": [
+          {
+            "node": "DCF value",
+            "baseline": 1162.52,
+            "branch": 1162.52,
+            "delta_pct": 0.0,
+            "flag": "yellow",
+            "confidence": 0.95
+          }
+        ],
+        "12.0": [
+          {
+            "node": "DCF value",
+            "baseline": 1162.52,
+            "branch": 786.84,
+            "delta_pct": -32.32,
+            "flag": "red",
+            "confidence": 0.95
+          }
+        ]
+      },
+      "terminal_growth": {
+        "1.0": [
+          {
+            "node": "DCF value",
+            "baseline": 1162.52,
+            "branch": 987.32,
+            "delta_pct": -15.07,
+            "flag": "red",
+            "confidence": 0.95
+          }
+        ],
+        "2.5": [
+          {
+            "node": "DCF value",
+            "baseline": 1162.52,
+            "branch": 1162.52,
+            "delta_pct": 0.0,
+            "flag": "yellow",
+            "confidence": 0.95
+          }
+        ],
+        "4.0": [
+          {
+            "node": "DCF value",
+            "baseline": 1162.52,
+            "branch": 1442.85,
+            "delta_pct": 24.11,
+            "flag": "green",
+            "confidence": 0.95
+          }
+        ]
+      }
+    }
+  },
+  "rating_defs": [
+    [
+      "Overweight",
+      "预期未来 12 个月跑赢基准指数 ≥10%"
+    ],
+    [
+      "Neutral",
+      "预期未来 12 个月跑赢/跑输基准指数 <±10%"
+    ],
+    [
+      "Underweight",
+      "预期未来 12 个月跑输基准指数 ≥10%"
+    ]
+  ],
+  "disclaimer": "本报告由 InsightAlpha Research 的多智能体团队基于**合成样本数据**生成，所有数字均为演示性、非真实披露数据，不构成任何投资建议。",
+  "generated_at": "2026-12-17T21:57:38"
+}
