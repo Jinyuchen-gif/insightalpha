@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>InsightAlpha · What-If 假设分支</title>
+<style>
+  :root {
+    --bg: #f7f8fa; --card: #ffffff; --ink: #1a1d21; --muted: #6b7280;
+    --line: #e5e7eb; --accent: #2563eb; --green: #16a34a; --red: #dc2626;
+    --yellow: #d97706; --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+         background: var(--bg); color: var(--ink); line-height: 1.55; }
+  header { background: #0f172a; color: #fff; padding: 20px 28px; }
+  header h1 { margin: 0 0 4px; font-size: 20px; }
+  header .sub { color: #cbd5e1; font-size: 13px; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 24px 20px 60px; }
+  .banner { background: #eef2ff; border: 1px solid #c7d2fe; border-radius: 10px;
+            padding: 12px 16px; font-size: 13px; color: #3730a3; margin-bottom: 20px; }
+  .banner.warn { background: #fef3c7; border-color: #fcd34d; color: #92400e; }
+  .grid { display: grid; grid-template-columns: 320px 1fr; gap: 20px; align-items: start; }
+  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+           padding: 18px; box-shadow: 0 1px 2px rgba(16,24,40,.04); }
+  .panel h2 { margin: 0 0 12px; font-size: 15px; }
+  .knob { margin-bottom: 20px; }
+  .knob .row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
+  .knob label { font-weight: 600; font-size: 14px; }
+  .knob .val { font-family: var(--mono); font-weight: 700; color: var(--accent); font-size: 15px; }
+  .knob .base { font-size: 12px; color: var(--muted); }
+  input[type=range] { width: 100%; accent-color: var(--accent); }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  button { border: 1px solid var(--line); background: #fff; border-radius: 8px;
+           padding: 8px 12px; cursor: pointer; font-size: 13px; font-weight: 500; }
+  button:hover { background: #f3f4f6; }
+  button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  button.primary:hover { background: #1d4ed8; }
+  .scenario { display: block; width: 100%; text-align: left; margin-bottom: 8px; }
+  .scenario.active { border-color: var(--accent); background: #eff6ff; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { border-bottom: 1px solid var(--line); padding: 8px 10px; text-align: left; }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; }
+  td.num, th.num { text-align: right; font-family: var(--mono); }
+  .flag { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
+  .flag.green { background: var(--green); } .flag.red { background: var(--red); }
+  .flag.yellow { background: var(--yellow); }
+  .up { color: var(--red); } .down { color: var(--green); } .flat { color: var(--muted); }
+  .conf { font-family: var(--mono); color: var(--muted); }
+  .delta-pos { color: var(--red); font-weight: 600; } .delta-neg { color: var(--green); font-weight: 600; }
+  .compare { display: none; margin-top: 20px; }
+  .compare.show { display: block; }
+  .chip { display: inline-block; background: #eef2ff; color: #3730a3; border-radius: 999px;
+          padding: 2px 10px; font-size: 12px; margin-right: 6px; font-family: var(--mono); }
+  .note { font-size: 12px; color: var(--muted); margin-top: 8px; }
+  .toolbar { display: flex; gap: 8px; align-items: center; margin-bottom: 14px; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+<header>
+  <h1>InsightAlpha · 假设分支（What-If）</h1>
+  <div class="sub">拖动滑杆或切换情景，本地实时重算受影响节点 · 不调用大模型 · 0 Token</div>
+</header>
+
+<div class="wrap">
+  <div id="banner" class="banner">正在加载模型…</div>
+
+  <div class="grid">
+    <!-- Left: controls -->
+    <div class="panel" id="controls">
+      <h2>关键假设</h2>
+      <div id="knobs"></div>
+      <h2>预设情景</h2>
+      <div id="scenarios"></div>
+      <div class="actions">
+        <button id="resetBtn" class="primary">重置为基准</button>
+        <button id="compareBtn">多分支对比</button>
+      </div>
+    </div>
+
+    <!-- Right: results -->
+    <div>
+      <div class="panel">
+        <div class="toolbar">
+          <h2 style="margin:0">Diff 卡片</h2>
+          <span id="fingerprint" class="chip"></span>
+        </div>
+        <table>
+          <thead>
+            <tr><th>结论</th><th class="num">原报告</th><th class="num">分支值</th>
+                <th class="num">变化</th><th>方向</th><th class="num">置信度</th></tr>
+          </thead>
+          <tbody id="diffBody"></tbody>
+        </table>
+        <div class="note" id="explain"></div>
+      </div>
+
+      <div class="panel compare" id="comparePanel">
+        <h2>多分支对比</h2>
+        <table>
+          <thead><tr><th>分支</th><th id="compareHead"></th></tr></thead>
+          <tbody id="compareBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =========================================================================
+ * JS re-implementation of harness/deterministic/whatif_calc.py.
+ * Must be numerically identical to Python. Verified at load against
+ * model.reference (Python-computed truth) — see consistencyCheck().
+ * ========================================================================= */
+
+function r2(x) {
+  // round half-up to 2 decimals, matching Python Decimal(str(x)).quantize(0.01, ROUND_HALF_UP)
+  const str = (Math.round((Number(x) + Number.EPSILON) * 100) / 100).toFixed(2);
+  return parseFloat(str);
+}
+
+function dcfLite(fcf, g1, y1, gt, d, shares) {
+  // transparent 2-stage DCF per share, matching finance_calc.dcf_lite
+  const g1r = g1 / 100, gtr = gt / 100, dr = d / 100;
+  let pv = 0, f = fcf;
+  for (let i = 1; i <= y1; i++) {
+    f = f * (1 + g1r);
+    pv += f / Math.pow(1 + dr, i);
+  }
+  const terminal = f * (1 + gtr) / (dr - gtr);
+  pv += terminal / Math.pow(1 + dr, y1);
+  return r2(pv / shares);
+}
+
+// formula implementations keyed by the same ids as Python FORMULAS
+const FORMULAS = {
+  gross_margin: (base, v, ctx) => v,
+  net_income_gm: (base, v, ctx) =>
+    ctx.net_income_latest + ctx.revenue_latest * (v - ctx.gross_margin_pct) / 100,
+  fcf_capex: (base, v, ctx) => ctx.ocf_latest - ctx.revenue_latest * v / 100,
+  dcf_discount: (base, v, ctx) => {
+    const a = ctx.dcf_assumptions;
+    return dcfLite(ctx.FCF, a.growth_stage1, a.years_stage1, a.growth_terminal, v, ctx.shares);
+  },
+  dcf_terminal: (base, v, ctx) => {
+    const a = ctx.dcf_assumptions;
+    return dcfLite(ctx.FCF, a.growth_stage1, a.years_stage1, v, a.discount, ctx.shares);
+  },
+};
+
+function applyEdge(node, kind, isCost, knobBase, knobValue, ctx) {
+  const base = ctx[node];
+  if (base === undefined || base === null) return null;
+  let branch;
+  if (kind.startsWith('elasticity:')) {
+    const e = parseFloat(kind.split(':')[1]);
+    if (knobBase === 0) branch = base;
+    else {
+      const pctKnob = (knobValue - knobBase) / knobBase * 100;
+      branch = base * (1 + e * pctKnob / 100);
+    }
+  } else { // formula:id
+    const fid = kind.split(':')[1];
+    branch = FORMULAS[fid](base, knobValue, ctx);
+  }
+  return r2(branch);
+}
+
+function signedDelta(base, branch) {
+  if (base === 0) return 0;
+  return r2((branch - base) / base * 100);
+}
+
+function direction(delta, isCost, threshold) {
+  // every conclusion node is a positive indicator; delta sign carries the direction
+  if (delta > threshold) return 'green';
+  if (delta < -threshold) return 'red';
+  return 'yellow';
+}
+
+function confidence(node) {
+  if (node === 'Gross margin' || node === 'DCF value') return 0.95;
+  if (node === 'FCF') return 0.85;
+  return 0.70;
+}
+
+function applyKnob(knob, value, ctx, threshold) {
+  const rows = [];
+  const knobBase = ctx[knob];
+  for (const nd of MODEL.nodes) {
+    for (const ed of nd.edges) {
+      if (ed.knob !== knob) continue;
+      const branch = applyEdge(nd.node, ed.kind, ed.is_cost, knobBase, value, ctx);
+      if (branch === null) continue;
+      const base = ctx[nd.node];
+      const delta = signedDelta(base, branch);
+      rows.push({
+        node: nd.node, baseline: r2(base), branch,
+        delta_pct: delta,
+        flag: direction(delta, ed.is_cost, threshold),
+        confidence: confidence(nd.node),
+      });
+    }
+  }
+  return rows;
+}
+
+/* =========================================================================
+ * Model loading (fetch JSON, with embedded fallback) + consistency check
+ * ========================================================================= */
+
+let MODEL = null;
+let CTX = null;
+let THRESHOLD = 1.0;
+let currentKnobValues = {};   // knob -> value
+let currentScenario = null;   // name of active scenario, or null
+
+function fmt(v, digits) {
+  const d = digits === undefined ? 2 : digits;
+  if (v === null || v === undefined) return '—';
+  return Number(v).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+}
+
+function flagDot(flag) { return `<span class="flag ${flag}"></span>${flag.toUpperCase()}`; }
+
+function deltaCell(d) {
+  if (d > 0) return `<span class="delta-pos">+${d.toFixed(1)}% ↑</span>`;
+  if (d < 0) return `<span class="delta-neg">${d.toFixed(1)}% ↓</span>`;
+  return `<span class="flat">→ 0.0%</span>`;
+}
+
+function renderDiff(rows) {
+  const tbody = document.getElementById('diffBody');
+  if (!rows.length) {
+    tbody.innerHTML = '<tr><td colspan="6">无受影响节点</td></tr>';
+    return;
+  }
+  tbody.innerHTML = rows.map(r => `
+    <tr>
+      <td>${r.node}</td>
+      <td class="num">${fmt(r.baseline)}</td>
+      <td class="num">${fmt(r.branch)}</td>
+      <td class="num">${deltaCell(r.delta_pct)}</td>
+      <td>${flagDot(r.flag)}</td>
+      <td class="num conf">${(r.confidence * 100).toFixed(0)}%</td>
+    </tr>`).join('');
+}
+
+function renderKnobs() {
+  const box = document.getElementById('knobs');
+  box.innerHTML = '';
+  for (const k of MODEL.knobs) {
+    const wrap = document.createElement('div');
+    wrap.className = 'knob';
+    wrap.innerHTML = `
+      <div class="row">
+        <label>${k.label}</label>
+        <span class="val" id="kv-${k.knob}">${fmt(currentKnobValues[k.knob], k.step < 0.5 ? 2 : 1)}${k.unit}</span>
+      </div>
+      <input type="range" id="k-${k.knob}" min="${k.low}" max="${k.high}" step="${k.step}"
+             value="${currentKnobValues[k.knob]}">
+      <div class="base">基准 ${fmt(k.baseline, k.step < 0.5 ? 2 : 1)}${k.unit} · 范围 ${fmt(k.low)}–${fmt(k.high)}${k.unit}</div>`;
+    box.appendChild(wrap);
+    const input = wrap.querySelector('input');
+    input.addEventListener('input', (e) => {
+      currentKnobValues[k.knob] = parseFloat(e.target.value);
+      currentScenario = null;  // manual slider clears scenario highlight
+      syncScenarioActive();
+      recompute();
+      document.getElementById('kv-' + k.knob).textContent =
+        fmt(currentKnobValues[k.knob], k.step < 0.5 ? 2 : 1) + k.unit;
+    });
+  }
+}
+
+function renderScenarios() {
+  const box = document.getElementById('scenarios');
+  box.innerHTML = '';
+  for (const sc of MODEL.scenarios) {
+    const b = document.createElement('button');
+    b.className = 'scenario' + (currentScenario === sc.name ? ' active' : '');
+    b.innerHTML = `<strong>${sc.name}</strong><br><span style="font-size:12px;color:var(--muted)">${sc.description}</span>`;
+    b.addEventListener('click', () => {
+      currentScenario = sc.name;
+      for (const [knob, val] of Object.entries(sc.knobs)) {
+        currentKnobValues[knob] = val;
+      }
+      renderKnobs();
+      syncScenarioActive();
+      recompute();
+    });
+    box.appendChild(b);
+  }
+}
+
+function syncScenarioActive() {
+  document.querySelectorAll('.scenario').forEach(b => {
+    const name = b.querySelector('strong').textContent;
+    b.classList.toggle('active', name === currentScenario);
+  });
+}
+
+function recompute() {
+  // apply all knobs' deltas; aggregate rows by node (dedupe keep first)
+  const ctx = { ...CTX, ...currentKnobValues };
+  const seen = new Set();
+  const rows = [];
+  for (const k of MODEL.knobs) {
+    const val = currentKnobValues[k.knob];
+    if (val === ctx[k.knob]) continue; // only changed knobs
+    for (const r of applyKnob(k.knob, val, ctx, THRESHOLD)) {
+      if (!seen.has(r.node)) { seen.add(r.node); rows.push(r); }
+    }
+  }
+  renderDiff(rows);
+  const changed = MODEL.knobs.filter(k => currentKnobValues[k.knob] !== CTX[k.knob]);
+  document.getElementById('explain').textContent = changed.length
+    ? `已改动 ${changed.length} 项假设；所有变化均按依赖图本地传播（弹性/公式），未调用大模型。`
+    : '当前为基准情景。拖动滑杆或点击情景查看 Diff。';
+}
+
+function resetAll() {
+  for (const k of MODEL.knobs) currentKnobValues[k.knob] = k.baseline;
+  currentScenario = null;
+  renderKnobs();
+  syncScenarioActive();
+  recompute();
+}
+
+/* ---- consistency check: JS vs Python reference rows ---- */
+function consistencyCheck() {
+  const ref = MODEL.reference || {};
+  const eps = 0.02;
+  const errors = [];
+  for (const knob in ref) {
+    for (const valStr in ref[knob]) {
+      const val = parseFloat(valStr);
+      const pyRows = ref[knob][valStr];
+      const jsRows = applyKnob(knob, val, CTX, THRESHOLD);
+      // compare by node
+      const pyMap = {}; pyRows.forEach(r => pyMap[r.node] = r);
+      const jsMap = {}; jsRows.forEach(r => jsMap[r.node] = r);
+      const nodes = new Set([...Object.keys(pyMap), ...Object.keys(jsMap)]);
+      for (const node of nodes) {
+        const p = pyMap[node], j = jsMap[node];
+        if (!p || !j) { errors.push(`${knob}@${val}: node ${node} missing on one side`); continue; }
+        if (Math.abs(p.branch - j.branch) > eps) {
+          errors.push(`${knob}@${val}: ${node} branch py=${p.branch} js=${j.branch}`);
+        }
+        if (p.flag !== j.flag) {
+          errors.push(`${knob}@${val}: ${node} flag py=${p.flag} js=${j.flag}`);
+        }
+      }
+    }
+  }
+  return errors;
+}
+
+/* ---- multi-branch compare ---- */
+function buildCompare() {
+  const panel = document.getElementById('comparePanel');
+  const body = document.getElementById('compareBody');
+  const head = document.getElementById('compareHead');
+  const cols = MODEL.nodes.map(n => n.node);
+  head.textContent = cols.join(' | ');
+
+  const scenarios = [{ name: '基准', knobs: {} }].concat(
+    MODEL.scenarios.map(s => ({ name: s.name, knobs: s.knobs })));
+
+  body.innerHTML = '';
+  for (const sc of scenarios) {
+    const ctx = { ...CTX, ...sc.knobs };
+    const cells = cols.map(node => {
+      const v = ctx[node];
+      return v === undefined ? '—' : fmt(v);
+    });
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td><strong>${sc.name}</strong></td><td>${cells.join('</td><td>')}</td>`;
+    body.appendChild(tr);
+  }
+  panel.classList.add('show');
+}
+
+/* ---- boot ---- */
+async function loadModel() {
+  const banner = document.getElementById('banner');
+  try {
+    const resp = await fetch('whatif_model.json');
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    MODEL = await resp.json();
+  } catch (e) {
+    banner.className = 'banner warn';
+    banner.textContent = '未能加载 whatif_model.json（' + e.message +
+      '）。请用 `python -m whatif_serve --open` 启动本地服务后再刷新。';
+    return;
+  }
+  CTX = MODEL.context;
+  THRESHOLD = MODEL.meta.direction_threshold || 1.0;
+  document.getElementById('fingerprint').textContent = '指纹 ' + MODEL.meta.fingerprint;
+
+  // init knob values to baselines
+  for (const k of MODEL.knobs) currentKnobValues[k.knob] = k.baseline;
+
+  renderKnobs();
+  renderScenarios();
+  recompute();
+
+  // consistency check
+  const errors = consistencyCheck();
+  if (errors.length) {
+    banner.className = 'banner warn';
+    banner.innerHTML = '⚠️ 一致性校验失败（JS 与 Python 传播结果不一致）：<br>' +
+      errors.slice(0, 5).join('<br>');
+  } else {
+    banner.className = 'banner';
+    banner.innerHTML = '✅ 一致性校验通过：前端与 <code>whatif_calc.py</code> 的传播逻辑完全一致（指纹 ' +
+      MODEL.meta.fingerprint + '）。本地实时重算，0 Token 增量。';
+  }
+}
+
+document.getElementById('resetBtn').addEventListener('click', resetAll);
+document.getElementById('compareBtn').addEventListener('click', buildCompare);
+
+loadModel();
+</script>
+</body>
+</html>

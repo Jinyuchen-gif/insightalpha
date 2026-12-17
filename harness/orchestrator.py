@@ -5,8 +5,8 @@ checkpoints, and recovery. Agents return artifacts; only the harness routes them
 and only the harness may publish.
 
 Stages: PLAN -> COLLECT -> COMPUTE -> DEBATE (bull vs bear) -> DD (due diligence)
-        -> TRACK (management credibility) -> DRAFT -> REVIEW -> DECIDE
-        -> (revise loop back to DRAFT, at most MAX_REVISIONS) -> GATES -> PUBLISH
+        -> TRACK (management credibility) -> WHATIF (假设分支) -> DRAFT -> REVIEW
+        -> DECIDE -> (revise loop back to DRAFT, at most MAX_REVISIONS) -> GATES -> PUBLISH
 """
 
 import json
@@ -19,8 +19,8 @@ from harness.quality_gates import run_gates
 
 MAX_REVISIONS = 2          # hard bound enforced here, not by the agents
 AGENT_RETRIES = 1          # retry a failed agent call once before halting
-STAGES = ["PLAN", "COLLECT", "COMPUTE", "DEBATE", "DD", "TRACK", "DRAFT", "REVIEW",
-          "DECIDE", "GATES", "PUBLISH"]
+STAGES = ["PLAN", "COLLECT", "COMPUTE", "DEBATE", "DD", "TRACK", "WHATIF", "DRAFT",
+          "REVIEW", "DECIDE", "GATES", "PUBLISH"]
 
 
 class HaltError(Exception):
@@ -143,6 +143,17 @@ class Orchestrator:
                      f"{len(track.get('avoidance_radar', {}).get('shifts', []))} tone shifts")
             self.checkpoint("TRACK")
 
+        # WHATIF (假设分支: interactive branch model + static Diff fallback) -----
+        if not self.done("WHATIF"):
+            whatif = self.call_agent("what_if_analyst", {
+                "data_pack": data_pack, "metrics": art["metrics"]})
+            art["what_if"] = whatif
+            model = whatif.get("model", {})
+            self.log(f"what_if: {len(model.get('knobs', []))} knobs, "
+                     f"{len(model.get('scenarios', []))} scenarios, "
+                     f"fingerprint {model.get('meta', {}).get('fingerprint', 'n/a')}")
+            self.checkpoint("WHATIF")
+
         # DRAFT -> REVIEW -> DECIDE, bounded revision loop ------------------
         # These three stages re-run together on resume if not all completed.
         decision = None
@@ -156,6 +167,7 @@ class Orchestrator:
                     "debate": art.get("debate", {}),
                     "due_diligence": art.get("due_diligence", {}),
                     "management_track": art.get("management_track", {}),
+                    "what_if": art.get("what_if", {}),
                     "revision_count": self.state["revision_count"],
                     "revision_instructions": art.get("revision_instructions", ""),
                 })
@@ -212,6 +224,18 @@ class Orchestrator:
             with open(out_path, "w", encoding="utf-8") as fh:
                 fh.write(art["draft"])
             art["output_path"] = out_path
+
+            # Also publish the what-if model JSON next to the report and at the
+            # project root, so whatif.html (and GitHub Pages) can load it.
+            if art.get("what_if", {}).get("model"):
+                import json as _json
+                model = art["what_if"]["model"]
+                for target in [os.path.join(self.outputs_dir, "whatif_model.json"),
+                               "whatif_model.json"]:
+                    with open(target, "w", encoding="utf-8") as fh:
+                        _json.dump(model, fh, ensure_ascii=False, indent=2)
+                self.log("published whatif_model.json")
+
             self.checkpoint("PUBLISH")
             self.log(f"PUBLISHED {out_path}")
 

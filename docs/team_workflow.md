@@ -13,11 +13,13 @@ flowchart TD
         Q --> BL[4. Bull / Bear<br/>adversarial debate from same data]
         Q --> DD[5. Due-Diligence Analyst<br/>peer anomaly scan + watchlist]
         Q --> MT[6. Management Tracker<br/>credibility scorecard + avoidance radar]
-        BL --> W[7. Writer<br/>drafts report from all artifacts]
+        Q --> WI[7. What-If Analyst<br/>assumption branches + diff cards]
+        BL --> W[8. Writer<br/>drafts report from all artifacts]
         DD --> W
         MT --> W
-        W --> R[8. Reviewer<br/>rubric review + deterministic gates]
-        R --> E{9. Editor-in-Chief<br/>accept or revise}
+        WI --> W
+        W --> R[9. Reviewer<br/>rubric review + deterministic gates]
+        R --> E{10. Editor-in-Chief<br/>accept or revise}
         E -->|revise, loop <= 2| W
     end
 
@@ -35,7 +37,7 @@ flowchart TD
 
 The **harness** (`harness/orchestrator.py`) is deterministic code. It owns the stage
 state machine
-`PLAN -> COLLECT -> COMPUTE -> DEBATE (bull vs bear) -> DD (due diligence) -> TRACK (management credibility) -> DRAFT -> REVIEW -> DECIDE -> (revise loop ≤ 2) -> GATES -> PUBLISH`,
+`PLAN -> COLLECT -> COMPUTE -> DEBATE (bull vs bear) -> DD (due diligence) -> TRACK (management credibility) -> WHATIF (假设分支) -> DRAFT -> REVIEW -> DECIDE -> (revise loop ≤ 2) -> GATES -> PUBLISH`,
 all handoffs, retries, the revision-loop counter, checkpoints, and recovery. Agents
 never decide *what happens next* — they return artifacts; the harness routes them.
 
@@ -67,9 +69,10 @@ lives in the harness, and numbers live in deterministic calculators.**
 | 5 | Bear (极端排雷派) | Metrics, data pack | bear case (thesis, key risks, evidence, attacked assumptions) | none | short-side research, red-flag hunting | the shared Metrics + data pack | same shared facts as the Bull; must attack Bull assumptions explicitly |
 | 6 | Due-Diligence Analyst | Metrics, competitor KPI table | anomalies + watchlist (future news/indicators) | competitor-diff in harness | competitive analysis, KPI anomaly detection | competitor + company KPIs | may compare vs. peers; cannot invent competitor data |
 | 7 | Management Tracker | management track record, earnings-call transcripts | credibility scorecard + avoidance radar | `trust_calc.py` | forensic accounting, tone analysis, promise-vs-actual reconciliation | track record + transcript data | may call trust calculators; cannot invent promises/transcripts |
-| 8 | Writer | plan, Metrics, debate, due-diligence, management track, quality notes | report draft (Markdown) | none | financial writing | Metrics object only for numbers | must cite computed values; renders all artifacts faithfully |
-| 9 | Reviewer | draft, Metrics, rubric | scored review + defect list | `quality_gates.py` (read-only run) | critical reading, compliance | rubric in role file | cannot edit the draft; cannot pass/fail gates itself |
-| 10 | Editor-in-Chief | draft, review, gate results | accept / revise-with-instructions | none | editorial judgment | review + gate output | cannot override a failed gate; only the Owner can |
+| 8 | What-If Analyst (假设分支) | data pack `what_if` block, Metrics | `whatif_model.json` + static Diff fallback | `whatif_calc.py` | scenario/stress testing, elasticity propagation | dependency graph + baseline context | may call what-if calculators; **must not call an LLM** (0 token); cannot invent elasticities |
+| 9 | Writer | plan, Metrics, debate, due-diligence, management track, what-if, quality notes | report draft (Markdown) | none | financial writing | Metrics object only for numbers | must cite computed values; renders all artifacts faithfully |
+| 10 | Reviewer | draft, Metrics, rubric | scored review + defect list | `quality_gates.py` (read-only run) | critical reading, compliance | rubric in role file | cannot edit the draft; cannot pass/fail gates itself |
+| 11 | Editor-in-Chief | draft, review, gate results | accept / revise-with-instructions | none | editorial judgment | review + gate output | cannot override a failed gate; only the Owner can |
 
 ## 4. Division of work, dependencies, handoffs
 
@@ -85,14 +88,18 @@ lives in the harness, and numbers live in deterministic calculators.**
 - 3→7: the Management Tracker reconciles guidance-vs-actuals and scans transcript
   tones; its credibility/conservatism scores are computed by `trust_calc.py`, never by
   hand.
-- 4/5/6/7→8: the Writer receives the plan + Metrics + debate + due-diligence +
-  management-track artifacts; the contract forbids any number not in Metrics or quoted
-  from the pack with units.
-- 8→9: Reviewer is independent from the Writer (separate prompt, no shared context
+- 3→8: the What-If Analyst builds the baseline context from Metrics/data and exports
+  `whatif_model.json`; every Diff value is produced by `whatif_calc.py` (elasticities /
+  formulas), and the interactive `whatif.html` recomputes the identical values in the
+  browser (verified by an embedded fingerprint + reference rows). No LLM is called.
+- 4/5/6/7/8→9: the Writer receives the plan + Metrics + debate + due-diligence +
+  management-track + what-if artifacts; the contract forbids any number not in Metrics
+  or quoted from the pack with units.
+- 9→10: Reviewer is independent from the Writer (separate prompt, no shared context
   beyond the artifact) to avoid self-approval.
-- 9→10: the Editor's revise instruction must reference Reviewer defects, keeping loops
+- 10→11: the Editor's revise instruction must reference Reviewer defects, keeping loops
   concrete and convergent.
-- 10→gates→publish: only the harness can publish.
+- 11→gates→publish: only the harness can publish.
 
 ## 5. Deterministic code
 
@@ -100,8 +107,10 @@ lives in the harness, and numbers live in deterministic calculators.**
 |---|---|
 | `harness/deterministic/finance_calc.py` | YoY growth, margins, DuPont ROE decomposition, FCF, P/E-P/B-P/S, 2-stage DCF-lite; fixed rounding rules (2 dp, banker's rounding disabled) |
 | `harness/deterministic/trust_calc.py` | management promise-vs-actual deviation, credibility/conservatism scores, earnings-call tone-shift & evasion radar |
+| `harness/deterministic/whatif_calc.py` | what-if dependency graph, elasticity/formula propagation, red-yellow-green flags, `whatif_model.json` export, JS/Python consistency reference rows |
 | `harness/quality_gates.py` | required sections present; disclaimer present; no placeholder tokens; every Key-Metrics figure matches Metrics within tolerance |
 | `harness/orchestrator.py` | stage state machine, retry, loop bound, checkpoint/recovery, audit log |
+| `whatif.html` / `whatif_serve.py` | self-contained interactive what-if report (sliders/switches, live Diff cards, multi-branch compare); zero external deps; `--open` launcher |
 
 ## 6. Decisions retained by the Owner (founder)
 

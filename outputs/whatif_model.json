@@ -1,0 +1,415 @@
+{
+  "meta": {
+    "fingerprint": "627cbe7d73f9a802",
+    "direction_threshold": 1.0,
+    "rounding": "half-up to 2 decimals",
+    "note": "No LLM calls; all propagation is local and deterministic."
+  },
+  "context": {
+    "revenue_growth_pct": 16.84,
+    "gross_margin_pct": 92.08,
+    "capex_revenue_pct": 2.7,
+    "discount": 9.0,
+    "terminal_growth": 2.5,
+    "Revenue": 174144,
+    "Net income": 86228,
+    "FCF": 73300.0,
+    "Gross margin": 92.08,
+    "DCF value": 1162.52,
+    "revenue_latest": 174144,
+    "net_income_latest": 86228,
+    "ocf_latest": 78000,
+    "shares": 1256.2,
+    "dcf_assumptions": {
+      "growth_stage1": 8.0,
+      "years_stage1": 5,
+      "growth_terminal": 2.5,
+      "discount": 9.0
+    }
+  },
+  "nodes": [
+    {
+      "node": "Revenue",
+      "baseline": 174144.0,
+      "edges": [
+        {
+          "knob": "revenue_growth_pct",
+          "kind": "elasticity:1.0",
+          "is_cost": false
+        }
+      ]
+    },
+    {
+      "node": "Net income",
+      "baseline": 86228.0,
+      "edges": [
+        {
+          "knob": "revenue_growth_pct",
+          "kind": "elasticity:0.9",
+          "is_cost": false
+        },
+        {
+          "knob": "gross_margin_pct",
+          "kind": "formula:net_income_gm",
+          "is_cost": false
+        }
+      ]
+    },
+    {
+      "node": "FCF",
+      "baseline": 73300.0,
+      "edges": [
+        {
+          "knob": "revenue_growth_pct",
+          "kind": "elasticity:1.1",
+          "is_cost": false
+        },
+        {
+          "knob": "capex_revenue_pct",
+          "kind": "formula:fcf_capex",
+          "is_cost": true
+        }
+      ]
+    },
+    {
+      "node": "Gross margin",
+      "baseline": 92.08,
+      "edges": [
+        {
+          "knob": "gross_margin_pct",
+          "kind": "formula:gross_margin",
+          "is_cost": false
+        }
+      ]
+    },
+    {
+      "node": "DCF value",
+      "baseline": 1162.52,
+      "edges": [
+        {
+          "knob": "discount",
+          "kind": "formula:dcf_discount",
+          "is_cost": true
+        },
+        {
+          "knob": "terminal_growth",
+          "kind": "formula:dcf_terminal",
+          "is_cost": false
+        }
+      ]
+    }
+  ],
+  "knobs": [
+    {
+      "knob": "revenue_growth_pct",
+      "label": "营收增速",
+      "unit": "%",
+      "low": 5.0,
+      "high": 25.0,
+      "step": 0.5,
+      "baseline": 16.84
+    },
+    {
+      "knob": "gross_margin_pct",
+      "label": "毛利率",
+      "unit": "%",
+      "low": 85.0,
+      "high": 96.0,
+      "step": 0.5,
+      "baseline": 92.08
+    },
+    {
+      "knob": "capex_revenue_pct",
+      "label": "资本开支强度",
+      "unit": "%",
+      "low": 1.0,
+      "high": 10.0,
+      "step": 0.5,
+      "baseline": 2.7
+    },
+    {
+      "knob": "discount",
+      "label": "折现率",
+      "unit": "%",
+      "low": 7.0,
+      "high": 12.0,
+      "step": 0.25,
+      "baseline": 9.0
+    },
+    {
+      "knob": "terminal_growth",
+      "label": "永续增速",
+      "unit": "%",
+      "low": 1.0,
+      "high": 4.0,
+      "step": 0.25,
+      "baseline": 2.5
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "竞品降价 20%",
+      "description": "高端竞品发起价格战，挤压公司提价空间与毛利",
+      "knobs": {
+        "gross_margin_pct": 88.0,
+        "revenue_growth_pct": 12.0
+      }
+    },
+    {
+      "name": "政策补贴退坡",
+      "description": "消费刺激政策退出，终端需求与渠道动销走弱",
+      "knobs": {
+        "revenue_growth_pct": 10.0
+      }
+    },
+    {
+      "name": "核心原料涨价",
+      "description": "红缨子高粱等原料成本上行，压缩毛利",
+      "knobs": {
+        "gross_margin_pct": 89.0
+      }
+    },
+    {
+      "name": "直销占比加速",
+      "description": "i-Moutai 直销放量，渠道利润留存与毛利率同步改善",
+      "knobs": {
+        "gross_margin_pct": 94.0,
+        "revenue_growth_pct": 20.0
+      }
+    }
+  ],
+  "reference": {
+    "revenue_growth_pct": {
+      "5.0": [
+        {
+          "node": "Revenue",
+          "baseline": 174144.0,
+          "branch": 51705.46,
+          "delta_pct": -70.31,
+          "flag": "red",
+          "confidence": 0.7
+        },
+        {
+          "node": "Net income",
+          "baseline": 86228.0,
+          "branch": 31664.72,
+          "delta_pct": -63.28,
+          "flag": "red",
+          "confidence": 0.7
+        },
+        {
+          "node": "FCF",
+          "baseline": 73300.0,
+          "branch": 16610.02,
+          "delta_pct": -77.34,
+          "flag": "red",
+          "confidence": 0.85
+        }
+      ],
+      "16.84": [
+        {
+          "node": "Revenue",
+          "baseline": 174144.0,
+          "branch": 174144.0,
+          "delta_pct": 0.0,
+          "flag": "yellow",
+          "confidence": 0.7
+        },
+        {
+          "node": "Net income",
+          "baseline": 86228.0,
+          "branch": 86228.0,
+          "delta_pct": 0.0,
+          "flag": "yellow",
+          "confidence": 0.7
+        },
+        {
+          "node": "FCF",
+          "baseline": 73300.0,
+          "branch": 73300.0,
+          "delta_pct": 0.0,
+          "flag": "yellow",
+          "confidence": 0.85
+        }
+      ],
+      "25.0": [
+        {
+          "node": "Revenue",
+          "baseline": 174144.0,
+          "branch": 258527.32,
+          "delta_pct": 48.46,
+          "flag": "green",
+          "confidence": 0.7
+        },
+        {
+          "node": "Net income",
+          "baseline": 86228.0,
+          "branch": 123832.42,
+          "delta_pct": 43.61,
+          "flag": "green",
+          "confidence": 0.7
+        },
+        {
+          "node": "FCF",
+          "baseline": 73300.0,
+          "branch": 112370.12,
+          "delta_pct": 53.3,
+          "flag": "green",
+          "confidence": 0.85
+        }
+      ]
+    },
+    "gross_margin_pct": {
+      "85.0": [
+        {
+          "node": "Net income",
+          "baseline": 86228.0,
+          "branch": 73898.6,
+          "delta_pct": -14.3,
+          "flag": "red",
+          "confidence": 0.7
+        },
+        {
+          "node": "Gross margin",
+          "baseline": 92.08,
+          "branch": 85.0,
+          "delta_pct": -7.69,
+          "flag": "red",
+          "confidence": 0.95
+        }
+      ],
+      "92.08": [
+        {
+          "node": "Net income",
+          "baseline": 86228.0,
+          "branch": 86228.0,
+          "delta_pct": 0.0,
+          "flag": "yellow",
+          "confidence": 0.7
+        },
+        {
+          "node": "Gross margin",
+          "baseline": 92.08,
+          "branch": 92.08,
+          "delta_pct": 0.0,
+          "flag": "yellow",
+          "confidence": 0.95
+        }
+      ],
+      "96.0": [
+        {
+          "node": "Net income",
+          "baseline": 86228.0,
+          "branch": 93054.44,
+          "delta_pct": 7.92,
+          "flag": "green",
+          "confidence": 0.7
+        },
+        {
+          "node": "Gross margin",
+          "baseline": 92.08,
+          "branch": 96.0,
+          "delta_pct": 4.26,
+          "flag": "green",
+          "confidence": 0.95
+        }
+      ]
+    },
+    "capex_revenue_pct": {
+      "1.0": [
+        {
+          "node": "FCF",
+          "baseline": 73300.0,
+          "branch": 76258.56,
+          "delta_pct": 4.04,
+          "flag": "green",
+          "confidence": 0.85
+        }
+      ],
+      "2.7": [
+        {
+          "node": "FCF",
+          "baseline": 73300.0,
+          "branch": 73298.11,
+          "delta_pct": -0.0,
+          "flag": "yellow",
+          "confidence": 0.85
+        }
+      ],
+      "10.0": [
+        {
+          "node": "FCF",
+          "baseline": 73300.0,
+          "branch": 60585.6,
+          "delta_pct": -17.35,
+          "flag": "red",
+          "confidence": 0.85
+        }
+      ]
+    },
+    "discount": {
+      "7.0": [
+        {
+          "node": "DCF value",
+          "baseline": 1162.52,
+          "branch": 1692.41,
+          "delta_pct": 45.58,
+          "flag": "green",
+          "confidence": 0.95
+        }
+      ],
+      "9.0": [
+        {
+          "node": "DCF value",
+          "baseline": 1162.52,
+          "branch": 1162.52,
+          "delta_pct": 0.0,
+          "flag": "yellow",
+          "confidence": 0.95
+        }
+      ],
+      "12.0": [
+        {
+          "node": "DCF value",
+          "baseline": 1162.52,
+          "branch": 786.84,
+          "delta_pct": -32.32,
+          "flag": "red",
+          "confidence": 0.95
+        }
+      ]
+    },
+    "terminal_growth": {
+      "1.0": [
+        {
+          "node": "DCF value",
+          "baseline": 1162.52,
+          "branch": 987.32,
+          "delta_pct": -15.07,
+          "flag": "red",
+          "confidence": 0.95
+        }
+      ],
+      "2.5": [
+        {
+          "node": "DCF value",
+          "baseline": 1162.52,
+          "branch": 1162.52,
+          "delta_pct": 0.0,
+          "flag": "yellow",
+          "confidence": 0.95
+        }
+      ],
+      "4.0": [
+        {
+          "node": "DCF value",
+          "baseline": 1162.52,
+          "branch": 1442.85,
+          "delta_pct": 24.11,
+          "flag": "green",
+          "confidence": 0.95
+        }
+      ]
+    }
+  }
+}

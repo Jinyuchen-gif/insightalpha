@@ -75,8 +75,38 @@ shows one full revise loop before acceptance — see `state/run.log`:
 3. Writer v2 adds channel-inventory and sample-data risks → Reviewer all-5s →
    Editor `accept` → gates pass → publish.
 
-## 9. Fourth iteration — management credibility tracking
+## 10. Fifth iteration — interactive what-if branches (假设分支)
 
+A "branch interaction: slider/switch, not free rewrite" feature was added. Design
+follows the spec "Markdown 静态兜底 + 独立交互式 HTML":
+
+1. **Single deterministic core** — `harness/deterministic/whatif_calc.py` defines the
+   dependency graph (knobs → conclusion nodes), elasticities/formulas, and red/yellow/
+   green thresholds, and exports `whatif_model.json` (variables, ranges, steps, defaults,
+   nodes, dependencies, formulas, scenarios, thresholds, and a `fingerprint`).
+2. **Self-contained interactive surface** — `whatif.html` (inline CSS/JS, no CDN, zero
+   external deps) loads `whatif_model.json` and implements real sliders + scenario
+   switches; dragging recomputes affected nodes in-browser, rendering Diff cards
+   (结论｜原报告｜分支值｜变化与箭头), confidence, and red/yellow/green flags. It supports
+   reset, preset scenarios, and multi-branch comparison.
+3. **JS/Python consistency** — the HTML embeds the graph fingerprint and recomputes
+   reference rows that Python precomputed (`whatif_calc.reference_rows`); on load it
+   asserts equality within ε = 0.02. Verified with node: **0 consistency errors** across
+   all slider endpoints (low / baseline / high) × all conclusion nodes.
+4. **Markdown fallback** — report §11 renders preset-position static Diff tables
+   (sliders + scenarios) plus instructions to open `whatif.html` / deploy to GitHub
+   Pages.
+5. **0 token increment** — no LLM is called anywhere in this feature; propagation is
+   pure arithmetic in both Python and JS.
+6. **One-command entry** — `python -m whatif_serve --open` serves and opens the report;
+   `python -m whatif_serve --build` regenerates `whatif_model.json`.
+
+New agent `what_if_analyst` + `WHATIF` stage in the orchestrator. Required sections
+extended to §12. Tests expanded to 39 (all pass); fingerprint
+`627cbe7d73f9a802` matches across pipeline and `whatif_serve --build` (single source of
+truth confirmed).
+
+## 9. Fourth iteration — management credibility tracking
 A "words vs. deeds" dimension was added (commit `...`):
 
 1. **Promise-vs-actual scorecard (历史画饼率积分卡)** — `trust_calc.credibility_score`

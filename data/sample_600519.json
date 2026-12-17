@@ -95,5 +95,21 @@
       {"period": "2023H2", "topic": "Channel inventory", "tone": "cautious", "phrase": "Prudently evaluating channel dynamics", "actual_growth_pct": 18.0},
       {"period": "2024H1", "topic": "Channel inventory", "tone": "evasive", "phrase": "Declined to comment on specific channel inventory levels", "actual_growth_pct": 15.7}
     ]
+  },
+  "what_if": {
+    "_comment": "What-if branch config: sliders (continuous knobs) + scenario switches. Values are synthetic.",
+    "sliders": [
+      {"knob": "revenue_growth_pct", "label": "营收增速", "unit": "%", "low": 5.0, "high": 25.0, "step": 0.5, "baseline": 16.84},
+      {"knob": "gross_margin_pct", "label": "毛利率", "unit": "%", "low": 85.0, "high": 96.0, "step": 0.5, "baseline": 92.08},
+      {"knob": "capex_revenue_pct", "label": "资本开支强度", "unit": "%", "low": 1.0, "high": 10.0, "step": 0.5, "baseline": 2.7},
+      {"knob": "discount", "label": "折现率", "unit": "%", "low": 7.0, "high": 12.0, "step": 0.25, "baseline": 9.0},
+      {"knob": "terminal_growth", "label": "永续增速", "unit": "%", "low": 1.0, "high": 4.0, "step": 0.25, "baseline": 2.5}
+    ],
+    "scenarios": [
+      {"name": "竞品降价 20%", "description": "高端竞品发起价格战，挤压公司提价空间与毛利", "knobs": {"gross_margin_pct": 88.0, "revenue_growth_pct": 12.0}},
+      {"name": "政策补贴退坡", "description": "消费刺激政策退出，终端需求与渠道动销走弱", "knobs": {"revenue_growth_pct": 10.0}},
+      {"name": "核心原料涨价", "description": "红缨子高粱等原料成本上行，压缩毛利", "knobs": {"gross_margin_pct": 89.0}},
+      {"name": "直销占比加速", "description": "i-Moutai 直销放量，渠道利润留存与毛利率同步改善", "knobs": {"gross_margin_pct": 94.0, "revenue_growth_pct": 20.0}}
+    ]
   }
 }

@@ -14,11 +14,17 @@ import urllib.request
 
 from harness.deterministic import finance_calc as fc
 from harness.deterministic import trust_calc as tc
+from harness.deterministic import whatif_calc as wc
 from harness.quality_gates import DISCLAIMER, METRIC_ROWS
 
 
 class LLMError(Exception):
     pass
+
+
+def _r2_ctx(x):
+    """Round a value to 2 decimals for the what-if baseline context."""
+    return fc._r2(x)
 
 
 # --------------------------------------------------------------------------- #
@@ -218,6 +224,7 @@ class MockLLMClient:
         debate = payload.get("debate", {})
         dd = payload.get("due_diligence", {})
         track = payload.get("management_track", {})
+        whatif = payload.get("what_if", {})
         company, ticker = pack["company"], pack["ticker"]
         years = sorted(pack["financials"].keys())
         f_latest = pack["financials"][years[-1]]
@@ -384,6 +391,40 @@ class MockLLMClient:
 
         track_warning_block = (
             f"\n\n> ⚠️ **预警：** {track_warning}" if track_warning else "")
+
+        # === What-if branch (假设分支) content ===
+        whatif_static = whatif.get("static_diff", {})
+        wi_sliders = whatif_static.get("sliders", [])
+        wi_scenarios = whatif_static.get("scenarios", [])
+        wi_fingerprint = whatif.get("model", {}).get("meta", {}).get("fingerprint", "")
+
+        def _wi_rows(rows):
+            return "\n".join(
+                f"| {r['node']} | {r['baseline']:,.2f} | {r['branch']:,.2f} | "
+                f"{r['delta_pct']:+.1f}% {'↑' if r['delta_pct'] > 0 else ('↓' if r['delta_pct'] < 0 else '→')} | "
+                f"{r['flag'].upper()} | {r['confidence']:.0%} |" for r in rows)
+
+        # slider fallback blocks
+        slider_blocks = []
+        for s in wi_sliders:
+            header = (f"**滑杆：{s['label']}**  {s['baseline']:.2f}{s.get('unit','')} "
+                      f"→ {s['branch_value']:.2f}{s.get('unit','')}")
+            tbl = (
+                "| 结论 | 原报告 | 分支 A | 变化 | 方向 | 置信度 |\n"
+                "|---|---|---|---|---|---|\n" + _wi_rows(s["rows"]))
+            slider_blocks.append(f"{header}\n\n{tbl}")
+        slider_md = "\n\n".join(slider_blocks)
+
+        # scenario fallback blocks
+        scenario_blocks = []
+        for sc in wi_scenarios:
+            header = f"**情景开关：{sc['name']}** — {sc['description']}"
+            tbl = (
+                "| 结论 | 原报告 | 分支 A | 变化 | 方向 | 置信度 |\n"
+                "|---|---|---|---|---|---|\n" + _wi_rows(sc["rows"]))
+            scenario_blocks.append(f"{header}\n\n{tbl}")
+        scenario_md = "\n\n".join(scenario_blocks)
+
         md = f"""# {company} ({ticker}) — Equity Research Report
 
 > **InsightAlpha Research** · DeepDive Coverage · {pack['market']['price_date']}
@@ -632,12 +673,40 @@ Tone progression toward caution/evasion on the same topic is a leading signal.
 **Growth after the shift:** {radar.get('lead_growth_decay_pct', 0.0):+.1f}pp vs. before
 (a negative number means growth decelerated after management went cautious).
 
-## 11. Monitoring Plan
+## 11. What-If Branches (假设分支)
+
+Each priced-in assumption below can be stress-tested. Changes propagate **locally and
+deterministically** through the dependency graph — no LLM rewrite, 0 token increment.
+The interactive version (real sliders & switches, live Diff cards, multi-branch compare)
+is in `whatif.html`; the static tables below are a Markdown fallback.
+
+> **模型指纹：** `{wi_fingerprint}` — `whatif.html` 加载时校验同一指纹，保证前端与 Python
+> 计算结果完全一致。
+
+### 11.1 参数滑杆（预设档位静态兜底）
+
+{slider_md}
+
+### 11.2 预设情景开关（静态兜底）
+
+{scenario_md}
+
+### 11.3 打开交互式版本
+
+- **本地打开：** 在项目根目录运行 `python -m whatif_serve --open`，浏览器自动打开
+  `whatif.html`，可实时拖动滑杆/切换情景、对比多个分支。
+- **部署到 GitHub Pages：** 将 `whatif.html` 与 `whatif_model.json` 推送到仓库后，在
+  GitHub 仓库 Settings → Pages 启用，即可获得在线链接。
+- **一致性校验：** 页面加载时用内嵌指纹 + 参考值对比，前端与
+  `whatif_calc.py` 的传播逻辑完全一致（详见 `whatif_model.json` 的 `meta.fingerprint`）。
+
+## 12. Monitoring Plan
 
 Re-run this workflow after each earnings release: refresh the data pack, recompute all
 metrics deterministically, and flag any metric that moves more than 2 percentage points
 versus this baseline. The §9 watchlist is your pre-emptive checklist between refreshes;
-the §10 radar flags management-tone changes that historically precede volatility.
+the §10 radar flags management-tone changes that historically precede volatility; the
+§11 what-if branches let you re-derive the thesis under stress scenarios.
 
 {DISCLAIMER}
 """
@@ -792,6 +861,80 @@ the §10 radar flags management-tone changes that historically precede volatilit
 
         return {"scorecard": scorecard, "avoidance_radar": radar, "warning": warning}
 
+    # -- Stage 5b: what-if branches (假设分支) --------------------------------- #
+    def _what_if_analyst(self, payload: dict) -> dict:
+        """Turn key assumptions into interactive branches.
+
+        Builds the baseline context from metrics/data, exports whatif_model.json, and
+        precomputes the static Diff fallback tables. Zero LLM calls — pure arithmetic.
+        """
+        pack = payload["data_pack"]
+        m = payload["metrics"]
+        spec = pack.get("what_if", {})
+        sliders = spec.get("sliders", [])
+        scenarios = spec.get("scenarios", [])
+        years = sorted(pack["financials"].keys())
+        latest = years[-1]
+        f = pack["financials"][latest]
+
+        # Baseline context: the knobs' base values and the conclusion nodes'.
+        context = {
+            "revenue_growth_pct": _r2_ctx(m.get("revenue_cagr", 16.84)),
+            "gross_margin_pct": m.get("gross_margin_latest", 92.08),
+            "capex_revenue_pct": pack.get("competitors", {}).get("Company", {}).get("capex_revenue_pct", 2.7),
+            "discount": pack.get("dcf_assumptions", {}).get("discount", 9.0),
+            "terminal_growth": pack.get("dcf_assumptions", {}).get("growth_terminal", 2.5),
+            "Revenue": f["revenue"],
+            "Net income": f["net_income"],
+            "FCF": m.get("fcf_latest", 0.0),
+            "Gross margin": m.get("gross_margin_latest", 92.08),
+            "DCF value": m.get("dcf_value", 0.0),
+            # auxiliary inputs for the formulas:
+            "revenue_latest": f["revenue"],
+            "net_income_latest": f["net_income"],
+            "ocf_latest": f["operating_cf"],
+            "shares": pack["market"]["shares_outstanding"],
+            "dcf_assumptions": pack.get("dcf_assumptions", {}),
+        }
+
+        # Ensure each slider baseline overrides the derived context value.
+        for s in sliders:
+            if "baseline" in s:
+                context[s["knob"]] = s["baseline"]
+
+        model = wc.build_model_json(context, sliders, scenarios)
+        # attach Python-truth reference rows for the HTML consistency check
+        model["reference"] = wc.reference_rows(context, sliders)
+
+        # Static Diff fallback: for each slider at its baseline -> high (one notch),
+        # and each scenario, precompute rows.
+        static_sliders = []
+        for s in sliders:
+            target = s.get("high", s.get("baseline", 0.0))
+            rows = wc.apply_knob(s["knob"], target, context)
+            static_sliders.append({
+                "label": s["label"], "knob": s["knob"],
+                "baseline": s.get("baseline", context.get(s["knob"], 0.0)),
+                "branch_value": target, "unit": s.get("unit", ""),
+                "rows": rows,
+            })
+        static_scenarios = []
+        for sc in scenarios:
+            rows, seen = [], set()
+            for knob, val in sc.get("knobs", {}).items():
+                for r in wc.apply_knob(knob, val, context):
+                    if r["node"] not in seen:
+                        seen.add(r["node"])
+                        rows.append(r)
+            static_scenarios.append({
+                "name": sc["name"], "description": sc["description"], "rows": rows,
+            })
+
+        return {
+            "model": model,
+            "static_diff": {"sliders": static_sliders, "scenarios": static_scenarios},
+        }
+
     # -- Stage 5: review ------------------------------------------------------ #
     def _reviewer(self, payload: dict) -> dict:
         draft = payload["draft"]
@@ -806,6 +949,8 @@ the §10 radar flags management-tone changes that historically precede volatilit
             defects.append("missing management credibility scorecard")
         if "avoidance radar" not in draft:
             defects.append("missing earnings-call avoidance radar")
+        if "What-If Branches" not in draft:
+            defects.append("missing what-if branches section")
         scores = {"numeric_fidelity": 5, "analytic_logic": 5,
                   "balance": 4 if defects else 5, "clarity": 5}
         return {"scores": scores, "defects": defects,
