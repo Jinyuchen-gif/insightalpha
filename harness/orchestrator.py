@@ -95,7 +95,7 @@ class Orchestrator:
                 "data_pack": data_pack, "research_plan": art["plan"]})
             art["validation"] = validation
             if not validation["valid"]:
-                self.checkpoint("COLLECT")
+                # do NOT checkpoint a failed stage: --resume must re-run it
                 raise HaltError("data pack invalid: " + "; ".join(validation["issues"]))
             self.checkpoint("COLLECT")
 
@@ -146,7 +146,8 @@ class Orchestrator:
                     self.log("gates failed: " + "; ".join(gate_failures))
                 self.state["revision_count"] += 1
                 if self.state["revision_count"] > MAX_REVISIONS:
-                    self.checkpoint("DECIDE")
+                    # escalate to Owner without checkpointing DECIDE:
+                    # after owner intervention, --resume re-runs the loop
                     raise HaltError(f"revision loop bound ({MAX_REVISIONS}) exceeded; "
                                     "escalating to Owner")
                 art["revision_instructions"] = decision["instructions"]
@@ -162,7 +163,7 @@ class Orchestrator:
             failures = run_gates(art["draft"], art["metrics"])
             art["gate_results"] = failures
             if failures:
-                self.checkpoint("GATES")
+                # do NOT checkpoint a failed stage: --resume must re-run it
                 raise HaltError("quality gates failed at publish boundary: "
                                 + "; ".join(failures))
             self.log("all quality gates passed")
