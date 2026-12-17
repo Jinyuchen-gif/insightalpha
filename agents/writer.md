@@ -22,14 +22,23 @@ sections, in order:
    key multiples in a two-column table, plus a short investment thesis.
 3. `## 2. Key Metrics` — a Markdown table with the fixed header `| Metric | Value |`
    containing exactly the metrics from the plan.
-4. `## 3. Company Overview`, `## 4. Business & Revenue Mix` (with a revenue chart),
-   `## 5. Financial Analysis` (profitability trend, DuPont pie + table, FCF chart),
-   `## 6. Valuation` (peer-multiple bars, DCF model inputs, DCF sensitivity table),
-   `## 7. Risks` (likelihood/impact/mitigation matrix), `## 8. Monitoring Plan`.
-5. Final line: the mandatory disclaimer verbatim.
+4. `## 3. Company Overview` — industry, product lines, segment mix, supply/value chain
+   (upstream + downstream + flow chart), channel mix, capacity & inventory.
+5. `## 4. Business & Revenue Mix` (revenue chart + product-line margin/growth chart).
+6. `## 5. Financial Analysis` (margin trend, DuPont decomposition + table, FCF chart).
+7. `## 6. Valuation` (peer-multiple bars, DCF model inputs, DCF sensitivity table).
+8. `## 7. Risks` (likelihood/impact/mitigation matrix).
+9. `## 8. Bull vs Bear Debate` — render the bull and bear cases from the debate
+   artifact: theses, key bets/risks, attacked assumptions, and a divergence-focus table.
+10. `## 9. Action-Oriented Due Diligence` — anomaly scan, competitor comparison, and a
+    watchlist of future news/indicators from the due_diligence artifact.
+11. `## 10. Monitoring Plan`.
+12. Final line: the mandatory disclaimer verbatim.
 
 Rules:
-- Charts must be rendered from the metrics object (Mermaid `xychart-beta`/`pie` and
-  ASCII bars); never invent a data point.
+- Charts must be rendered from the metrics object (Mermaid `xychart-beta`/`pie`/
+  `flowchart` and ASCII bars); never invent a data point.
+- The debate and due-diligence sections must only reflect the artifacts passed in —
+  do not fabricate bull/bear claims or competitor numbers.
 - Every numeric claim must match the metrics object (the gates will check).
 - On REVISE, fix exactly the defects listed in the revision instructions.

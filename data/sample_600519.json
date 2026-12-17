@@ -35,5 +35,42 @@
     "_comment": "synthetic reference multiples for peer comparison charts",
     "pe": {"Wuliangye": 17.8, "Luzhou Laojiao": 20.1, "Shanxi Fenjiu": 19.3},
     "pb": {"Wuliangye": 4.9, "Luzhou Laojiao": 5.6, "Shanxi Fenjiu": 6.2}
+  },
+  "business": {
+    "_comment": "synthetic industry / supply-chain profile for richer company overview",
+    "industry": "Baijiu (white liquor) — premium spirits",
+    "segments": {
+      "Moutai (flagship)": 0.62,
+      "Series liquor": 0.22,
+      "Other (international & channels)": 0.16
+    },
+    "product_lines": [
+      {"name": "Feitian Moutai", "tier": "Ultra-premium", "gross_margin_pct": 94.0, "growth_pct": 15.0},
+      {"name": "Moutai 1935", "tier": "Premium", "gross_margin_pct": 88.0, "growth_pct": 28.0},
+      {"name": "Moutai Prince / Yingbin", "tier": "Mid-market", "gross_margin_pct": 70.0, "growth_pct": 8.0}
+    ],
+    "upstream": [
+      "Sorghum & wheat growers (red sorghum procurement, origin-limited supply)",
+      "Aging & storage (base liquor inventory, 5-year minimum aging cycle)",
+      "Packaging & glass (ceramic bottle, anti-counterfeit labels)"
+    ],
+    "downstream": [
+      "Direct channels: i-Moutai app + self-operated stores (high margin)",
+      "Wholesale: franchised distributors (channel inventory risk)",
+      "Retail & duty-free (airport, high-speed rail)"
+    ],
+    "channel_mix": {"Direct": 0.44, "Wholesale": 0.41, "Retail & duty-free": 0.15},
+    "capacity": {
+      "base_liquor_output_ton": 57200,
+      "aged_base_liquor_inventory_ton": 262000,
+      "utilization_pct": 92.0
+    }
+  },
+  "competitors": {
+    "_comment": "synthetic competitor metrics for due-diligence anomaly scan",
+    "Wuliangye": {"revenue_growth_pct": 8.5, "net_margin_pct": 36.0, "inventory_days": 210, "channel_inventory_months": 3.2, "capex_revenue_pct": 3.0, "receivables_days": 15},
+    "Luzhou Laojiao": {"revenue_growth_pct": 12.0, "net_margin_pct": 42.0, "inventory_days": 320, "channel_inventory_months": 2.8, "capex_revenue_pct": 5.5, "receivables_days": 22},
+    "Shanxi Fenjiu": {"revenue_growth_pct": 18.0, "net_margin_pct": 30.0, "inventory_days": 180, "channel_inventory_months": 2.1, "capex_revenue_pct": 4.2, "receivables_days": 18},
+    "Company": {"revenue_growth_pct": 16.84, "net_margin_pct": 49.52, "inventory_days": 400, "channel_inventory_months": 1.8, "capex_revenue_pct": 2.7, "receivables_days": 8}
   }
 }

@@ -75,6 +75,30 @@ shows one full revise loop before acceptance — see `state/run.log`:
 3. Writer v2 adds channel-inventory and sample-data risks → Reviewer all-5s →
    Editor `accept` → gates pass → publish.
 
+## 8. Third iteration — debate, due-diligence, and richer overview
+
+After the second delivery, four extensions were added (commit
+`...`):
+
+1. **Richer company overview** — the data pack gained a `business` block (industry,
+   segments, product lines with margins/growth, upstream/downstream, channel mix,
+   capacity) and a `competitors` block (KPI tables). The report's §3 now renders product
+   lines, a segment pie chart, a supply/value-chain flowchart, channel mix, and capacity.
+2. **More chart types** — in addition to bar charts, the report now uses Mermaid
+   multi-series `line` charts (margin trend, product-line margin vs growth) and `pie`
+   charts (segment mix, channel mix) and a `flowchart` (supply chain).
+3. **Bull vs Bear debate (§8)** — two new agents (`bull`, `bear`) argue from the *same*
+   metrics and data pack; their divergence is rendered as theses, key bets/risks,
+   attacked assumptions, and a "divergence focus" table that surfaces what buying the
+   stock is really betting on.
+4. **Action-oriented due diligence (§9)** — a `due_diligence` agent compares the company
+   against peers, flags KPI outliers, and converts each into a checkable future
+   news/indicator (the watchlist).
+
+The orchestrator state machine is now
+`PLAN → COLLECT → COMPUTE → DEBATE → DD → DRAFT → REVIEW → DECIDE → GATES → PUBLISH`.
+Required sections extended to §10; tests expanded to 21 (all pass).
+
 ## 7. Report format upgrade (second iteration)
 
 After initial delivery, the report was upgraded to a sell-side research-house format

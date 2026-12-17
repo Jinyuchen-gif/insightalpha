@@ -4,7 +4,8 @@ Owns the stage state machine, handoffs, retries, the revision-loop bound,
 checkpoints, and recovery. Agents return artifacts; only the harness routes them
 and only the harness may publish.
 
-Stages: PLAN -> COLLECT -> COMPUTE -> DRAFT -> REVIEW -> DECIDE
+Stages: PLAN -> COLLECT -> COMPUTE -> DEBATE (bull vs bear) -> DD (due diligence)
+        -> DRAFT -> REVIEW -> DECIDE
         -> (revise loop back to DRAFT, at most MAX_REVISIONS) -> GATES -> PUBLISH
 """
 
@@ -18,7 +19,8 @@ from harness.quality_gates import run_gates
 
 MAX_REVISIONS = 2          # hard bound enforced here, not by the agents
 AGENT_RETRIES = 1          # retry a failed agent call once before halting
-STAGES = ["PLAN", "COLLECT", "COMPUTE", "DRAFT", "REVIEW", "DECIDE", "GATES", "PUBLISH"]
+STAGES = ["PLAN", "COLLECT", "COMPUTE", "DEBATE", "DD", "DRAFT", "REVIEW", "DECIDE",
+          "GATES", "PUBLISH"]
 
 
 class HaltError(Exception):
@@ -109,6 +111,26 @@ class Orchestrator:
                 self.log("unavailable metrics: " + "; ".join(quant["unavailable"]))
             self.checkpoint("COMPUTE")
 
+        # DEBATE (bull vs bear) -----------------------------------------------
+        if not self.done("DEBATE"):
+            bull = self.call_agent("bull", {
+                "data_pack": data_pack, "metrics": art["metrics"]})
+            bear = self.call_agent("bear", {
+                "data_pack": data_pack, "metrics": art["metrics"]})
+            art["debate"] = {"bull": bull, "bear": bear}
+            self.log("debate: bull vs bear cases produced")
+            self.checkpoint("DEBATE")
+
+        # DD (action-oriented due diligence) -----------------------------------
+        if not self.done("DD"):
+            dd = self.call_agent("due_diligence", {
+                "competitors": data_pack.get("competitors", {}),
+                "metrics": art["metrics"], "data_pack": data_pack})
+            art["due_diligence"] = dd
+            self.log(f"due_diligence: {len(dd.get('anomalies', []))} anomalies, "
+                     f"{len(dd.get('watchlist', []))} watchlist items")
+            self.checkpoint("DD")
+
         # DRAFT -> REVIEW -> DECIDE, bounded revision loop ------------------
         # These three stages re-run together on resume if not all completed.
         decision = None
@@ -119,6 +141,8 @@ class Orchestrator:
                     "research_plan": art["plan"],
                     "metrics": art["metrics"],
                     "data_quality_notes": art["validation"]["notes"],
+                    "debate": art.get("debate", {}),
+                    "due_diligence": art.get("due_diligence", {}),
                     "revision_count": self.state["revision_count"],
                     "revision_instructions": art.get("revision_instructions", ""),
                 })

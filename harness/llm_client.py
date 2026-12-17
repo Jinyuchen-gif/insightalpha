@@ -180,14 +180,48 @@ class MockLLMClient:
             f"    bar [{', '.join(f'{v:.1f}' for v in series.values())}]\n```"
         )
 
+    @staticmethod
+    def _mermaid_line(multi_series: dict, title: str, ylabel: str) -> str:
+        """Mermaid xychart-beta multi-line chart. multi_series: {name: {x: y}}."""
+        x_keys = sorted(next(iter(multi_series.values())))
+        labels = ", ".join(f'"{k}"' for k in x_keys)
+        ymax = max(max(s.values()) for s in multi_series.values())
+        lines = []
+        for name, series in multi_series.items():
+            vals = ", ".join(f"{series[k]:.1f}" for k in x_keys)
+            lines.append(f"    line \"{name}\" [{vals}]")
+        return (
+            f"```mermaid\nxychart-beta\n"
+            f"    title \"{title}\"\n"
+            f"    x-axis [{labels}]\n"
+            f"    y-axis \"{ylabel}\" 0 --> {ymax * 1.2:.0f}\n"
+            + "\n".join(lines) + "\n```"
+        )
+
+    @staticmethod
+    def _mermaid_pie(slices: dict, title: str) -> str:
+        """Mermaid pie chart for composition (revenue mix, channel mix)."""
+        data = "\n    ".join(f'"{k}" : {v}' for k, v in slices.items())
+        return f"```mermaid\npie showData\n    title {title}\n    {data}\n```"
+
+    @staticmethod
+    def _mermaid_flow(nodes: list, edges: list, title: str) -> str:
+        """Mermaid flowchart for supply/value chain."""
+        body = "\n    ".join(nodes + edges)
+        return f"```mermaid\nflowchart LR\n    {body}\n```"
+
     def _writer(self, payload: dict) -> dict:
         pack, m = payload["data_pack"], payload["metrics"]
         revision = payload.get("revision_count", 0)
         instructions = payload.get("revision_instructions", "")
+        debate = payload.get("debate", {})
+        dd = payload.get("due_diligence", {})
         company, ticker = pack["company"], pack["ticker"]
         years = sorted(pack["financials"].keys())
         f_latest = pack["financials"][years[-1]]
         cur = pack.get("currency", "CNY millions")
+        biz = pack.get("business", {})
+        comp = pack.get("competitors", {})
 
         rev = m["revenue"]
         gm, nm, roe, fcf = (m["gross_margin_series"], m["net_margin_series"],
@@ -250,6 +284,76 @@ class MockLLMClient:
         upside = (m['dcf_value'] / pack['market']['price'] - 1) * 100
         rating = "Overweight" if upside > 0 else "Underweight"
 
+        # === Company Overview content (rich) ===
+        segments = biz.get("segments", {})
+        seg_pie = self._mermaid_pie(
+            {k: v * 100 for k, v in segments.items()}, "Revenue mix by segment")
+        product_lines = biz.get("product_lines", [])
+        pl_rows = "\n".join(
+            f"| {p['name']} | {p['tier']} | {p['gross_margin_pct']:.1f}% | {p['growth_pct']:.1f}% |"
+            for p in product_lines)
+        upstream = "\n".join(f"- {u}" for u in biz.get("upstream", []))
+        downstream = "\n".join(f"- {d}" for d in biz.get("downstream", []))
+        channel_mix = biz.get("channel_mix", {})
+        channel_pie = self._mermaid_pie(
+            {k: v * 100 for k, v in channel_mix.items()}, "Channel mix")
+        cap = biz.get("capacity", {})
+
+        # supply-chain flow chart
+        supply_flow = self._mermaid_flow(
+            ["Upstream[Upstream: sorghum & aging]",
+             "Core[Core production: base liquor]",
+             "Blend[Blending & bottling]",
+             "Direct[Direct: i-Moutai / stores]",
+             "Wholesale[Wholesale distributors]",
+             "Retail[Retail & duty-free]"],
+            ["Upstream --> Core", "Core --> Blend",
+             "Blend --> Direct", "Blend --> Wholesale", "Blend --> Retail"],
+            "Value / supply chain")
+
+        # product-line margin + growth comparison (multi-series line)
+        pl_margin = {p['name']: p['gross_margin_pct'] for p in product_lines}
+        pl_growth = {p['name']: p['growth_pct'] for p in product_lines}
+
+        # === Bull vs Bear debate content ===
+        bull, bear = debate.get("bull", {}), debate.get("bear", {})
+        bull_bets = "\n".join(
+            f"- **{b['variable']}** — {b['claim']} *(implied by {b['implied_by']})*"
+            for b in bull.get("key_bets", []))
+        bear_risks = "\n".join(
+            f"- **{r['variable']}** — {r['claim']} *(implied by {r['implied_by']})*"
+            for r in bear.get("key_risks", []))
+        bull_attack = "\n".join(f"- {a}" for a in bull.get("attacked_assumptions", []))
+        bear_attack = "\n".join(f"- {a}" for a in bear.get("attacked_assumptions", []))
+
+        # divergence focus: variables both sides bet on
+        divergence = [
+            ("Premium pricing power", "Pricing hikes stick; supply is origin-limited",
+             "Policy/anti-extravagance caps pricing; margin peak"),
+            ("Channel mix shift", "Direct channel de-risks inventory",
+             "Wholesale still 41%; de-stocking hits 1–2 quarters"),
+            ("Terminal growth", "Mid-teens growth durable",
+             "DCF fair value below price at 2.5% terminal growth"),
+        ]
+        div_rows = "\n".join(
+            f"| {v} | {b} | {be} |" for v, b, be in divergence)
+
+        # === Due-diligence anomalies + watchlist ===
+        anomalies = dd.get("anomalies", [])
+        watchlist = dd.get("watchlist", [])
+        anom_rows = "\n".join(
+            f"| {a['kpi']} | {a['company']} | {a['peer_median']} | {a['flag'].upper()} | "
+            f"{a['why_it_matters']} |" for a in anomalies)
+        watch_rows = "\n".join(
+            f"| {w['trigger']} | {w['what_to_watch']} | {w['direction']} | {w['source_type']} |"
+            for w in watchlist)
+
+        # competitor comparison table
+        comp_rows = "\n".join(
+            f"| {k} | {v.get('revenue_growth_pct','')}% | {v.get('net_margin_pct','')}% | "
+            f"{v.get('inventory_days','')} | {v.get('channel_inventory_months','')} |"
+            for k, v in comp.items() if isinstance(v, dict))
+
         md = f"""# {company} ({ticker}) — Equity Research Report
 
 > **InsightAlpha Research** · DeepDive Coverage · {pack['market']['price_date']}
@@ -283,10 +387,47 @@ vs. the reference price; the gap is driven by the growth and discount assumption
 
 ## 3. Company Overview
 
-{company} (ticker {ticker}) is covered under the InsightAlpha DeepDive program based on a
-{years[0]}–{years[-1]} synthetic data pack denominated in {cur}. The company operates a
-concentrated flagship product line whose economics support industry-leading margins
-(gross margin {m['gross_margin_latest']:.2f}% in {years[-1]}).
+{company} (ticker {ticker}) operates in the **{biz.get('industry', 'n/a')}** industry, covered
+here from a {years[0]}–{years[-1]} synthetic data pack denominated in {cur}.
+
+### 3.1 Industry & positioning
+
+The company competes in premium spirits, where origin-constrained supply and multi-year
+aging cycles create a structural barrier to entry. Its flagship line anchors the
+ultra-premium tier, supporting an industry-leading gross margin of
+{m['gross_margin_latest']:.2f}% in {years[-1]}.
+
+### 3.2 Product lines
+
+| Product line | Tier | Gross margin | Growth |
+|---|---|---|---|
+{pl_rows}
+
+### 3.3 Revenue mix by segment
+
+{seg_pie}
+
+### 3.4 Supply chain & value chain
+
+{supply_flow}
+
+**Upstream:**
+{upstream}
+
+**Downstream:**
+{downstream}
+
+### 3.5 Channel mix
+
+{channel_pie}
+
+### 3.6 Capacity & inventory
+
+| Capacity metric | Value |
+|---|---|
+| Base liquor output | {cap.get('base_liquor_output_ton', 'n/a'):,} tonnes |
+| Aged base-liquor inventory | {cap.get('aged_base_liquor_inventory_ton', 'n/a'):,} tonnes |
+| Utilization | {cap.get('utilization_pct', 'n/a')}% |
 
 ## 4. Business & Revenue Mix
 
@@ -299,6 +440,11 @@ Revenue grew from {rev[years[0]]:,.0f} to {rev[years[-1]]:,.0f} {cur}
 
 {self._sparkline(rev)}
 
+### 4.2 Product-line margin vs growth
+
+{self._mermaid_line({"Gross margin %": pl_margin, "Growth %": pl_growth},
+                    "Product-line margin vs growth", "%")}
+
 ## 5. Financial Analysis
 
 Latest-year gross margin is {m['gross_margin_latest']:.2f}% and net margin is
@@ -307,11 +453,8 @@ Latest-year gross margin is {m['gross_margin_latest']:.2f}% and net margin is
 
 ### 5.1 Profitability trend
 
-{self._mermaid_bar(gm, 'Gross margin by year', '%')}
-
-{self._sparkline(gm)}
-
-{self._mermaid_bar(nm, 'Net margin by year', '%')}
+{self._mermaid_line({"Gross margin %": gm, "Net margin %": nm},
+                    "Margin trend", "%")}
 
 ### 5.2 DuPont decomposition of ROE ({years[-1]})
 
@@ -360,16 +503,198 @@ P/S {m['ps']:.2f}. A transparent two-stage DCF-lite yields {m['dcf_value']:.2f} 
 |---|---|---|---|
 {risk_rows}
 
-## 8. Monitoring Plan
+## 8. Bull vs Bear Debate
+
+Two adversarial analysts — a **Bull (乐观派)** and a **Bear (极端排雷派)** — argued from
+the *same* financials and metrics. Their divergence reveals what buying this stock is
+really betting on.
+
+### 8.1 Bull thesis
+
+{bull.get('thesis', '')}
+
+**What the bull is betting on:**
+{bull_bets}
+
+### 8.2 Bear thesis
+
+{bear.get('thesis', '')}
+
+**What the bear is warning about:**
+{bear_risks}
+
+### 8.3 Where they attack each other
+
+**Bull attacks bear assumptions:**
+{bull_attack}
+
+**Bear attacks bull assumptions:**
+{bear_attack}
+
+### 8.4 Divergence focus — the core variables
+
+| Core variable | Bull's bet | Bear's bet |
+|---|---|---|
+{div_rows}
+
+> **What you are really betting on:** each row above is a priced-in assumption. If you
+> buy, you are long the bull's column; the bear's column is your downside scenario.
+
+## 9. Action-Oriented Due Diligence
+
+The DD analyst compared the company against competitors and flagged outliers, then
+converted each into a checkable future signal.
+
+### 9.1 Competitive anomaly scan
+
+| KPI | Company | Peer median | Flag | Why it matters |
+|---|---|---|---|---|
+{anom_rows}
+
+### 9.2 Competitor comparison
+
+| Company | Rev growth % | Net margin % | Inventory days | Channel inv. months |
+|---|---|---|---|---|
+{comp_rows}
+
+### 9.3 Watchlist — news & indicators to monitor
+
+| Trigger | What to watch | Direction | Source |
+|---|---|---|---|
+{watch_rows}
+
+## 10. Monitoring Plan
 
 Re-run this workflow after each earnings release: refresh the data pack, recompute all
 metrics deterministically, and flag any metric that moves more than 2 percentage points
-versus this baseline.
+versus this baseline. The §9 watchlist is your pre-emptive checklist between refreshes.
 
 {DISCLAIMER}
 """
         note = f"revision {revision} addressing: {instructions}" if revision else "initial draft"
         return {"draft": md, "writer_note": note}
+
+    # -- Stage 5: bull vs bear debate ---------------------------------------- #
+    def _bull(self, payload: dict) -> dict:
+        m, pack = payload["metrics"], payload["data_pack"]
+        biz = pack.get("business", {})
+        return {
+            "thesis": (
+                "The company owns scarce, origin-constrained supply and premium pricing "
+                "power. Gross margin of {gm:.2f}% and ROE of {roe:.2f}% are structurally "
+                "defensible, and FCF of {fcf:,.0f} {cur} funds growth without dilution. "
+                "The apparent valuation premium is the market pricing persistence."
+            ).format(gm=m["gross_margin_latest"], roe=m["roe_latest"],
+                     fcf=m["fcf_latest"], cur=pack.get("currency", "CNY mn")),
+            "key_bets": [
+                {"variable": "Premium pricing power",
+                 "claim": "List-price hikes stick because supply is origin-limited.",
+                 "implied_by": f"gross margin {m['gross_margin_latest']:.2f}%"},
+                {"variable": "Revenue growth durability",
+                 "claim": "Mid-teens growth is sustainable via direct-channel mix shift.",
+                 "implied_by": f"revenue CAGR {m['revenue_cagr']:.2f}%"},
+                {"variable": "Channel control",
+                 "claim": "Direct channel (i-Moutai) reduces wholesaler inventory risk.",
+                 "implied_by": f"direct mix {biz.get('channel_mix', {}).get('Direct', 0.44)*100:.0f}%"},
+            ],
+            "evidence": [
+                f"3-year revenue from {pack['financials']['2022']['revenue']:,.0f} to "
+                f"{pack['financials']['2024']['revenue']:,.0f} {pack['currency']}",
+                f"FCF margin stable near {m['fcf_latest']/m['revenue']['2024']*100:.0f}%",
+            ],
+            "attacked_assumptions": [
+                "Bear's 'channel inventory crash' ignores the direct-channel shift.",
+                "Bear's 'aging lockup is a drag' ignores that aged inventory is the moat.",
+            ],
+        }
+
+    def _bear(self, payload: dict) -> dict:
+        m, pack = payload["metrics"], payload["data_pack"]
+        biz = pack.get("business", {})
+        comp = pack.get("competitors", {}).get("Company", {})
+        return {
+            "thesis": (
+                "The valuation embeds a perfection assumption. Inventory days of "
+                "{inv} dwarf peers, wholesale still makes up {ws:.0f}% of mix (channel "
+                "inventory risk), and if wholesalers de-stock, direct channel cannot "
+                "absorb the shortfall fast enough."
+            ).format(inv=comp.get("inventory_days", 400),
+                     ws=biz.get("channel_mix", {}).get("Wholesale", 0.41) * 100),
+            "key_risks": [
+                {"variable": "Channel inventory",
+                 "claim": "Wholesale mix of 41% means de-stocking can distort 1–2 quarters.",
+                 "implied_by": f"wholesale mix {biz.get('channel_mix', {}).get('Wholesale', 0.41)*100:.0f}%"},
+                {"variable": "Aging-cycle lockup",
+                 "claim": f"Inventory days ~{comp.get('inventory_days', 400)} is working capital tied up in base liquor.",
+                 "implied_by": f"inventory_days {comp.get('inventory_days', 400)}"},
+                {"variable": "Terminal growth",
+                 "claim": "DCF fair value is below price on 2.5% terminal growth.",
+                 "implied_by": f"implied upside {(m['dcf_value']/pack['market']['price']-1)*100:.1f}%"},
+            ],
+            "evidence": [
+                f"DCF fair value {m['dcf_value']:.2f} vs price {pack['market']['price']:,.2f}",
+                f"P/E {m['pe']:.2f}x is above the peer P/E median",
+            ],
+            "attacked_assumptions": [
+                "Bull's 'pricing power is infinite' ignores policy/anti-extravagance risk.",
+                "Bull's 'direct channel solves everything' ignores wholesale still 41%.",
+            ],
+        }
+
+    def _due_diligence(self, payload: dict) -> dict:
+        """Compare company KPIs against competitors; produce anomalies + watchlist."""
+        comp = payload["competitors"]
+        company = comp.get("Company", {})
+        peers = {k: v for k, v in comp.items() if k != "Company"}
+        anomalies = []
+        watchlist = []
+
+        def median(vals):
+            s = sorted(vals)
+            n = len(s)
+            return s[n // 2] if n % 2 else (s[n // 2 - 1] + s[n // 2]) / 2
+
+        kpi_specs = [
+            ("inventory_days", "days", "high",
+             "Inventory days far above peers — aging cycle is both moat and working-capital drag.",
+             "Quarterly inventory / channel-stock disclosure",
+             "bearish if inventory days keep rising while revenue growth slows",
+             "interim & annual report, distributor surveys"),
+            ("net_margin_pct", "%", "high",
+             "Net margin materially above peers — justified by pricing power, or at risk from cost inflation?",
+             "Raw-material (sorghum) cost and list-price changes",
+             "bearish if margin narrows while price hikes stall",
+             "earnings call, industry price indices"),
+            ("channel_inventory_months", "months", "low",
+             "Channel inventory below peers — clean, but leaves no buffer if demand surprises.",
+             "Wholesaler de-stocking / restocking signals",
+             "bearish if months-of-supply jumps above ~2.5",
+             "distributor checks, i-Moutai app GMV"),
+            ("receivables_days", "days", "low",
+             "Receivables days much lower than peers — high bargaining power or aggressive channel terms?",
+             "Change in receivables vs. revenue growth",
+             "bearish if receivables days spike (channel stress)",
+             "balance sheet, quarterly filings"),
+            ("capex_revenue_pct", "%", "low",
+             "Low capex intensity — asset-light, but is capacity expansion being under-invested?",
+             "Capacity expansion announcements (base liquor output)",
+             "bearish if growth stalls for lack of new capacity",
+             "annual report capex guidance, project filings"),
+        ]
+        for kpi, unit, default_flag, why, trigger, direction, src in kpi_specs:
+            cval = company.get(kpi)
+            pvals = [peers[p].get(kpi) for p in peers if kpi in peers[p]]
+            if cval is None or not pvals:
+                continue
+            med = median(pvals)
+            flag = "high" if cval > med * 1.15 else ("low" if cval < med * 0.85 else "inline")
+            if flag != "inline":
+                anomalies.append({"kpi": kpi, "company": cval, "peer_median": round(med, 1),
+                                  "unit": unit, "flag": flag, "why_it_matters": why})
+                watchlist.append({"trigger": trigger, "what_to_watch": why,
+                                  "direction": direction, "source_type": src})
+
+        return {"anomalies": anomalies, "watchlist": watchlist}
 
     # -- Stage 5: review ------------------------------------------------------ #
     def _reviewer(self, payload: dict) -> dict:
@@ -377,6 +702,10 @@ versus this baseline.
         defects = []
         if "Channel inventory risk" not in draft:
             defects.append("risks section is too thin: add channel-inventory and sample-data caveats")
+        if "Divergence focus" not in draft:
+            defects.append("missing bull/bear divergence-focus table")
+        if "Watchlist" not in draft:
+            defects.append("missing action-oriented due-diligence watchlist")
         scores = {"numeric_fidelity": 5, "analytic_logic": 5,
                   "balance": 4 if defects else 5, "clarity": 5}
         return {"scores": scores, "defects": defects,
