@@ -186,6 +186,8 @@ function confidence(node) {
 }
 
 function applyKnob(knob, value, ctx, threshold) {
+  // 与 Python apply_knob 完全一致：ctx 始终是“基准 context”，绝不覆盖。
+  // 新值只通过 value 参数传入；公式内部读到的其它 knob 都是基准值。
   const rows = [];
   const knobBase = ctx[knob];
   for (const nd of MODEL.nodes) {
@@ -230,10 +232,16 @@ function deltaCell(d) {
   return `<span class="flat">→ 0.0%</span>`;
 }
 
-function renderDiff(rows) {
+function renderDiff(rows, changed) {
   const tbody = document.getElementById('diffBody');
+  // 有改动但无受影响节点：兜底提示，避免误导性的“无受影响节点”
   if (!rows.length) {
-    tbody.innerHTML = '<tr><td colspan="6">无受影响节点</td></tr>';
+    if (changed && changed.length) {
+      tbody.innerHTML = '<tr><td colspan="6" style="color:var(--muted)">已改动假设，但受影响节点为低敏感（变化幅度低于 ' +
+        THRESHOLD + '%），无显著影响。请增大调整幅度或查看下方连通性摘要。</td></tr>';
+    } else {
+      tbody.innerHTML = '<tr><td colspan="6">无受影响节点</td></tr>';
+    }
     return;
   }
   tbody.innerHTML = rows.map(r => `
@@ -245,6 +253,37 @@ function renderDiff(rows) {
       <td>${flagDot(r.flag)}</td>
       <td class="num conf">${(r.confidence * 100).toFixed(0)}%</td>
     </tr>`).join('');
+}
+
+// 依赖图连通性摘要：变量数、结论节点数、边数、当前受影响节点数（输出到页面）
+function renderGraphSummary(changed) {
+  let el = document.getElementById('graphSummary');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'graphSummary';
+    el.className = 'note';
+    el.style.cssText = 'border-top:1px solid var(--line);margin-top:12px;padding-top:10px;font-family:var(--mono);';
+    document.getElementById('explain').after(el);
+  }
+  const knobCount = MODEL.knobs.length;
+  const nodeCount = MODEL.nodes.length;
+  let edgeCount = 0;
+  const connectedKnobs = new Set();
+  const edgeList = [];
+  for (const nd of MODEL.nodes) {
+    for (const ed of nd.edges) {
+      edgeCount++;
+      connectedKnobs.add(ed.knob);
+      edgeList.push(`${ed.knob}→${nd.node}(${ed.kind.replace('elasticity:','e=').replace('formula:','f:')})`);
+    }
+  }
+  const unconnected = MODEL.knobs.filter(k => !connectedKnobs.has(k.knob));
+  el.innerHTML =
+    `连通性：变量 ${knobCount} · 结论节点 ${nodeCount} · 边 ${edgeCount} · 当前受影响节点 <b>${changed.length ? changed.length : 0}</b>` +
+    (unconnected.length ? `<br><span style="color:var(--red)">⚠ 未连接变量：${unconnected.map(k => k.label || k.knob).join('、')}</span>` : '') +
+    `<br><span style="color:var(--muted)">边：${edgeList.join('；') || '（无）'}</span>`;
+  // 同步到 Console 便于验证
+  console.log('[whatif] 连通性摘要', { knobs: knobCount, nodes: nodeCount, edges: edgeCount, affectedNodes: changed.length, unconnected, edges: edgeList });
 }
 
 function renderKnobs() {
@@ -283,15 +322,38 @@ function renderScenarios() {
     b.innerHTML = `<strong>${sc.name}</strong><br><span style="font-size:12px;color:var(--muted)">${sc.description}</span>`;
     b.addEventListener('click', () => {
       currentScenario = sc.name;
+      // 1) 真正写入每个 knob 的新值
       for (const [knob, val] of Object.entries(sc.knobs)) {
         currentKnobValues[knob] = val;
       }
+      // 2) 同步滑杆 DOM 值/显示（renderKnobs 会重建输入框并读 currentKnobValues）
       renderKnobs();
       syncScenarioActive();
+      // 3) 触发重算
       recompute();
+      // 4) 输出该情景的变量变更说明（页面 + Console）
+      showScenarioDiff(sc);
     });
     box.appendChild(b);
   }
+}
+
+// 预设情景的变量变更说明：列出每个 knob 从基准 -> 情景值 的变动
+function showScenarioDiff(sc) {
+  const changes = [];
+  for (const [knob, val] of Object.entries(sc.knobs)) {
+    const k = MODEL.knobs.find(x => x.knob === knob);
+    const base = CTX[knob];
+    const d = val - base;
+    if (k) {
+      changes.push(`${k.label}：${fmt(base)}→${fmt(val)}${k.unit}（${d >= 0 ? '+' : ''}${d.toFixed(k.step < 0.5 ? 2 : 1)}）`);
+    } else {
+      changes.push(`${knob}：${fmt(base)}→${fmt(val)}`);
+    }
+  }
+  const el = document.getElementById('explain');
+  el.innerHTML = `<b>情景「${sc.name}」变量变更</b>：${changes.join('；')}`;
+  console.log('[whatif] 情景变更', sc.name, changes);
 }
 
 function syncScenarioActive() {
@@ -302,22 +364,23 @@ function syncScenarioActive() {
 }
 
 function recompute() {
-  // apply all knobs' deltas; aggregate rows by node (dedupe keep first)
-  const ctx = { ...CTX, ...currentKnobValues };
+  // 与 Python 一致：每次对“单个 knob 的新值”在基准 CTX 上调用 applyKnob。
+  // 若多个 knob 同时改动，各自独立传播后按节点去重（保留首次出现的行）。
   const seen = new Set();
   const rows = [];
+  const changed = MODEL.knobs.filter(k => Math.abs(currentKnobValues[k.knob] - CTX[k.knob]) > 1e-9);
   for (const k of MODEL.knobs) {
     const val = currentKnobValues[k.knob];
-    if (val === ctx[k.knob]) continue; // only changed knobs
-    for (const r of applyKnob(k.knob, val, ctx, THRESHOLD)) {
+    if (Math.abs(val - CTX[k.knob]) < 1e-9) continue;
+    for (const r of applyKnob(k.knob, val, CTX, THRESHOLD)) {
       if (!seen.has(r.node)) { seen.add(r.node); rows.push(r); }
     }
   }
-  renderDiff(rows);
-  const changed = MODEL.knobs.filter(k => currentKnobValues[k.knob] !== CTX[k.knob]);
+  renderDiff(rows, changed);
   document.getElementById('explain').textContent = changed.length
     ? `已改动 ${changed.length} 项假设；所有变化均按依赖图本地传播（弹性/公式），未调用大模型。`
     : '当前为基准情景。拖动滑杆或点击情景查看 Diff。';
+  renderGraphSummary(changed);
 }
 
 function resetAll() {
