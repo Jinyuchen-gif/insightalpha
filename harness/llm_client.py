@@ -57,7 +57,7 @@ class MockLLMClient:
             issues.append(f"need 3 years of financials, got {len(years)}")
         for y in years:
             fin = pack["financials"][y]
-            for field in required[:-1]:
+            for field in required[:-2]:  # per-year financial fields only
                 if field not in fin:
                     issues.append(f"{y}: missing field '{field}'")
             if "revenue" in fin and "net_income" in fin and fin["net_income"] > fin["revenue"]:

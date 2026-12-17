@@ -1,0 +1,34 @@
+{
+  "_comment": "SYNTHETIC sample data pack for prototype demonstration only. Figures are illustrative and not real filings.",
+  "ticker": "600519",
+  "company": "Kweichow Moutai Co., Ltd. (sample)",
+  "currency": "CNY millions",
+  "financials": {
+    "2022": {
+      "revenue": 127554, "cogs": 10500, "net_income": 62716,
+      "total_assets": 254365, "equity": 197507,
+      "operating_cf": 55000, "capex": 5300
+    },
+    "2023": {
+      "revenue": 150560, "cogs": 12000, "net_income": 74734,
+      "total_assets": 272700, "equity": 215000,
+      "operating_cf": 66500, "capex": 2600
+    },
+    "2024": {
+      "revenue": 174144, "cogs": 13800, "net_income": 86228,
+      "total_assets": 298000, "equity": 234000,
+      "operating_cf": 78000, "capex": 4700
+    }
+  },
+  "market": {
+    "shares_outstanding": 1256.2,
+    "price": 1528.0,
+    "price_date": "2026-12-01"
+  },
+  "dcf_assumptions": {
+    "growth_stage1": 8.0,
+    "years_stage1": 5,
+    "growth_terminal": 2.5,
+    "discount": 9.0
+  }
+}
