@@ -75,6 +75,30 @@ shows one full revise loop before acceptance — see `state/run.log`:
 3. Writer v2 adds channel-inventory and sample-data risks → Reviewer all-5s →
    Editor `accept` → gates pass → publish.
 
+## 7. Report format upgrade (second iteration)
+
+After initial delivery, the report was upgraded to a sell-side research-house format
+(commit `Enrich report to sell-side format ...`):
+
+- **New structure:** executive summary (rating / reference price / fair value / implied
+  upside / key multiples), investment thesis, then numbered sections.
+- **Charts (all driven deterministically by the metrics object):**
+  - Mermaid `xychart-beta` bar charts for revenue, gross margin, net margin, and FCF
+    trends (per-year series from `finance_calc.margin_series` / `free_cash_flow`).
+  - DuPont decomposition bars (net margin × asset turnover × equity multiplier = ROE).
+  - Peer-multiple comparison bars (P/E vs. synthetic peers).
+  - DCF sensitivity table across a growth × discount grid
+    (`finance_calc.dcf_sensitivity`).
+  - Risk matrix (likelihood / impact / mitigation).
+- **New deterministic calculators:** `margin_series`, `net_margin_series`, `roe_series`,
+  `dcf_sensitivity`.
+- **New gates:** required sections renumbered (`## 1. Executive Summary` … `## 8.
+  Monitoring Plan`); the key-metrics table parser tracks `## 2. Key Metrics`.
+- Rating is now computed consistently: `Overweight` iff DCF fair value exceeds price.
+
+Tests still pass (16/16); the enriched report regenerates cleanly
+(`python main.py run --ticker 600519 --data data/sample_600519.json`).
+
 ## 6. Owner decisions exercised
 
 - Coverage approval and product spec: fixed in `docs/company_brief.md`.
