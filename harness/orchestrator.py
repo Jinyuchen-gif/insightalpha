@@ -1,0 +1,192 @@
+"""Harness / orchestrator: the deterministic controller of the agent team.
+
+Owns the stage state machine, handoffs, retries, the revision-loop bound,
+checkpoints, and recovery. Agents return artifacts; only the harness routes them
+and only the harness may publish.
+
+Stages: PLAN -> COLLECT -> COMPUTE -> DRAFT -> REVIEW -> DECIDE
+        -> (revise loop back to DRAFT, at most MAX_REVISIONS) -> GATES -> PUBLISH
+"""
+
+import json
+import os
+import time
+import traceback
+
+from harness.llm_client import get_client
+from harness.quality_gates import run_gates
+
+MAX_REVISIONS = 2          # hard bound enforced here, not by the agents
+AGENT_RETRIES = 1          # retry a failed agent call once before halting
+STAGES = ["PLAN", "COLLECT", "COMPUTE", "DRAFT", "REVIEW", "DECIDE", "GATES", "PUBLISH"]
+
+
+class HaltError(Exception):
+    """Recoverable halt: fix the cause and re-run with --resume."""
+
+
+class Orchestrator:
+    def __init__(self, ticker: str, data_path: str, state_dir: str = "state",
+                 outputs_dir: str = "outputs", resume: bool = False):
+        self.ticker = ticker
+        self.data_path = data_path
+        self.state_dir = state_dir
+        self.outputs_dir = outputs_dir
+        self.checkpoint_path = os.path.join(state_dir, "checkpoint.json")
+        self.log_path = os.path.join(state_dir, "run.log")
+        os.makedirs(state_dir, exist_ok=True)
+        os.makedirs(outputs_dir, exist_ok=True)
+        self.client = get_client()
+        self.state = {"completed": [], "artifacts": {}, "revision_count": 0}
+        if resume and os.path.exists(self.checkpoint_path):
+            with open(self.checkpoint_path, encoding="utf-8") as fh:
+                self.state = json.load(fh)
+            self.log(f"RESUMED from checkpoint; completed stages: {self.state['completed']}")
+        elif resume:
+            self.log("RESUME requested but no checkpoint found; starting fresh")
+
+    # ------------------------------------------------------------------ #
+    def log(self, msg: str):
+        line = f"[{time.strftime('%Y-%m-%d %H:%M:%S')}] {msg}"
+        print(line)
+        with open(self.log_path, "a", encoding="utf-8") as fh:
+            fh.write(line + "\n")
+
+    def checkpoint(self, stage: str):
+        if stage not in self.state["completed"]:
+            self.state["completed"].append(stage)
+        with open(self.checkpoint_path, "w", encoding="utf-8") as fh:
+            json.dump(self.state, fh, ensure_ascii=False, indent=2)
+        self.log(f"checkpoint after {stage}")
+
+    def done(self, stage: str) -> bool:
+        return stage in self.state["completed"]
+
+    def call_agent(self, role: str, payload: dict) -> dict:
+        """Call an agent with bounded retry. Agents never see control flow."""
+        for attempt in range(1 + AGENT_RETRIES):
+            try:
+                self.log(f"agent call: {role} (attempt {attempt + 1})")
+                return self.client.complete(role, payload)
+            except Exception as e:  # noqa: BLE001 - harness boundary
+                self.log(f"agent {role} failed: {e}")
+                if attempt == AGENT_RETRIES:
+                    raise HaltError(f"agent {role} failed after {1 + AGENT_RETRIES} attempts") from e
+        raise HaltError("unreachable")
+
+    # ------------------------------------------------------------------ #
+    def run(self) -> str:
+        with open(self.data_path, encoding="utf-8") as fh:
+            data_pack = json.load(fh)
+        art = self.state["artifacts"]
+
+        # PLAN -------------------------------------------------------------
+        if not self.done("PLAN"):
+            art["plan"] = self.call_agent("research_director", {
+                "customer_request": f"DeepDive coverage of {self.ticker}",
+                "ticker": self.ticker,
+                "data_pack_schema": "3y financials + market fields",
+            })
+            self.checkpoint("PLAN")
+
+        # COLLECT ----------------------------------------------------------
+        if not self.done("COLLECT"):
+            validation = self.call_agent("data_collector", {
+                "data_pack": data_pack, "research_plan": art["plan"]})
+            art["validation"] = validation
+            if not validation["valid"]:
+                self.checkpoint("COLLECT")
+                raise HaltError("data pack invalid: " + "; ".join(validation["issues"]))
+            self.checkpoint("COLLECT")
+
+        # COMPUTE ----------------------------------------------------------
+        if not self.done("COMPUTE"):
+            quant = self.call_agent("quant_analyst", {
+                "data_pack": data_pack, "metric_list": art["plan"]["metrics"]})
+            art["metrics"] = quant["metrics"]
+            art["calc_trace"] = quant["calc_trace"]
+            if quant.get("unavailable"):
+                self.log("unavailable metrics: " + "; ".join(quant["unavailable"]))
+            self.checkpoint("COMPUTE")
+
+        # DRAFT -> REVIEW -> DECIDE, bounded revision loop ------------------
+        # These three stages re-run together on resume if not all completed.
+        decision = None
+        while not self.done("DECIDE") or (decision and decision["action"] == "revise"):
+            if not self.done("DRAFT") or decision is not None:
+                draft = self.call_agent("writer", {
+                    "data_pack": data_pack,
+                    "research_plan": art["plan"],
+                    "metrics": art["metrics"],
+                    "data_quality_notes": art["validation"]["notes"],
+                    "revision_count": self.state["revision_count"],
+                    "revision_instructions": art.get("revision_instructions", ""),
+                })
+                art["draft"] = draft["draft"]
+                self.log(f"writer note: {draft['writer_note']}")
+                self.checkpoint("DRAFT")
+
+            review = self.call_agent("reviewer", {
+                "draft": art["draft"], "metrics": art["metrics"]})
+            art["review"] = review
+            self.log(f"reviewer: scores={review['scores']} recommendation={review['recommendation']}")
+            self.checkpoint("REVIEW")
+
+            gate_failures = run_gates(art["draft"], art["metrics"])
+            decision = self.call_agent("editor_in_chief", {
+                "draft": art["draft"], "review": review,
+                "gate_failures": gate_failures,
+                "revision_count": self.state["revision_count"],
+            })
+            art["decision"] = decision
+            self.log(f"editor decision: {decision['action']}")
+
+            if decision["action"] == "revise":
+                if gate_failures:
+                    self.log("gates failed: " + "; ".join(gate_failures))
+                self.state["revision_count"] += 1
+                if self.state["revision_count"] > MAX_REVISIONS:
+                    self.checkpoint("DECIDE")
+                    raise HaltError(f"revision loop bound ({MAX_REVISIONS}) exceeded; "
+                                    "escalating to Owner")
+                art["revision_instructions"] = decision["instructions"]
+                # force re-draft on next iteration
+                self.state["completed"] = [s for s in self.state["completed"] if s != "DRAFT"]
+                self.checkpoint("REVIEW")
+                continue
+            self.checkpoint("DECIDE")
+            break
+
+        # GATES (final, after editorial accept) ------------------------------
+        if not self.done("GATES"):
+            failures = run_gates(art["draft"], art["metrics"])
+            art["gate_results"] = failures
+            if failures:
+                self.checkpoint("GATES")
+                raise HaltError("quality gates failed at publish boundary: "
+                                + "; ".join(failures))
+            self.log("all quality gates passed")
+            self.checkpoint("GATES")
+
+        # PUBLISH -------------------------------------------------------------
+        if not self.done("PUBLISH"):
+            out_path = os.path.join(self.outputs_dir, f"report_{self.ticker}.md")
+            with open(out_path, "w", encoding="utf-8") as fh:
+                fh.write(art["draft"])
+            art["output_path"] = out_path
+            self.checkpoint("PUBLISH")
+            self.log(f"PUBLISHED {out_path}")
+
+        return self.state["artifacts"]["output_path"]
+
+
+def run_pipeline(ticker: str, data_path: str, resume: bool = False) -> str:
+    orch = Orchestrator(ticker, data_path, resume=resume)
+    try:
+        return orch.run()
+    except HaltError as e:
+        orch.log(f"HALTED (recoverable): {e}")
+        raise
+    except Exception as e:  # noqa: BLE001 - last-resort audit trail
+        orch.log("UNEXPECTED ERROR:\n" + traceback.format_exc())
+        raise HaltError(str(e)) from e
