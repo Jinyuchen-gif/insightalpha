@@ -84,6 +84,21 @@ class MockLLMClient:
         price = market["price"]
 
         metrics, trace, unavailable = {}, [], []
+
+        # per-year series for charts
+        rev = {y: fin[y]["revenue"] for y in years}
+        cogs = {y: fin[y]["cogs"] for y in years}
+        ni = {y: fin[y]["net_income"] for y in years}
+        eq = {y: fin[y]["equity"] for y in years}
+        ocf = {y: fin[y]["operating_cf"] for y in years}
+        capex = {y: fin[y]["capex"] for y in years}
+        metrics["revenue"] = rev
+        metrics["gross_margin_series"] = fc.margin_series(rev, cogs)
+        metrics["net_margin_series"] = fc.net_margin_series(rev, ni)
+        metrics["roe_series"] = fc.roe_series(ni, eq)
+        metrics["fcf_series"] = {y: fc.free_cash_flow(ocf[y], capex[y]) for y in years}
+        trace.append(f"series computed for {years}")
+
         try:
             metrics["revenue_cagr"] = fc.cagr(
                 fin[years[0]]["revenue"], fin[latest]["revenue"], len(years) - 1)
@@ -93,6 +108,8 @@ class MockLLMClient:
             metrics["net_margin_latest"] = fc.margin(f["net_income"], f["revenue"])
             dup = fc.dupont_roe(f["net_income"], f["revenue"], f["total_assets"], f["equity"])
             metrics["roe_latest"] = dup["roe_pct"]
+            # keep the three DuPont components for the decomposition chart
+            metrics["dupont"] = dup
             trace.append(f"dupont_roe: margin {dup['net_margin_pct']}% x turnover "
                          f"{dup['asset_turnover']} x multiplier {dup['equity_multiplier']} "
                          f"= {dup['roe_pct']}%")
@@ -101,19 +118,68 @@ class MockLLMClient:
             metrics["pb"] = fc.pb_ratio(price, f["equity"], shares)
             metrics["ps"] = fc.ps_ratio(price, f["revenue"], shares)
             dcf_assumptions = pack.get("dcf_assumptions", {})
-            metrics["dcf_value"] = fc.dcf_lite(
-                metrics["fcf_latest"],
-                dcf_assumptions.get("growth_stage1", 8.0),
-                dcf_assumptions.get("years_stage1", 5),
-                dcf_assumptions.get("growth_terminal", 2.5),
-                dcf_assumptions.get("discount", 9.0),
-                shares)
+            g1 = dcf_assumptions.get("growth_stage1", 8.0)
+            y1 = dcf_assumptions.get("years_stage1", 5)
+            gt = dcf_assumptions.get("growth_terminal", 2.5)
+            dr = dcf_assumptions.get("discount", 9.0)
+            metrics["dcf_value"] = fc.dcf_lite(metrics["fcf_latest"], g1, y1, gt, dr, shares)
+            metrics["dcf_assumptions"] = {"growth_stage1": g1, "years_stage1": y1,
+                                          "growth_terminal": gt, "discount": dr}
+            # sensitivity grid: growth ±2pp, discount ±1.5pp around base
+            metrics["dcf_sensitivity"] = fc.dcf_sensitivity(
+                metrics["fcf_latest"], shares, y1,
+                [g1 - 2, g1, g1 + 2], [dr - 1.5, dr, dr + 1.5], gt)
             trace.append(f"dcf_lite with {dcf_assumptions} = {metrics['dcf_value']} CNY/share")
+            # peer comparison (synthetic reference multiples)
+            peers = pack.get("peers", {})
+            metrics["peer_pe"] = {"Company": metrics["pe"],
+                                  **{k: v for k, v in peers.get("pe", {}).items()}}
+            metrics["peer_pb"] = {"Company": metrics["pb"],
+                                  **{k: v for k, v in peers.get("pb", {}).items()}}
         except ValueError as e:
             unavailable.append(str(e))
         return {"metrics": metrics, "calc_trace": trace, "unavailable": unavailable}
 
     # -- Stage 4: draft ------------------------------------------------------ #
+    # Chart helpers (pure, render deterministic markdown/ASCII charts).
+    @staticmethod
+    def _bar(values: dict, unit: str = "") -> str:
+        """Horizontal ASCII bar chart. values: {label: float}."""
+        if not values:
+            return ""
+        vmax = max(values.values())
+        lines = []
+        for label, v in values.items():
+            bar = "█" * max(1, round(v / vmax * 30))
+            lines.append(f"| {label:<18} | {bar:<30} | {v:.2f}{unit} |")
+        header = "| Label | | Value |\n|-------|-|-------|"
+        return header + "\n" + "\n".join(lines)
+
+    @staticmethod
+    def _sparkline(series: dict) -> str:
+        """Trend sparkline from a {year: value} series; absolute-height bars."""
+        if not series:
+            return ""
+        vmax = max(series.values()) or 1.0
+        cells = []
+        for y in sorted(series):
+            v = series[y]
+            h = max(1, round(v / vmax * 12))
+            cells.append(f"{y} {'█' * h} {v:,.0f}")
+        return "  ".join(cells)
+
+    @staticmethod
+    def _mermaid_bar(series: dict, title: str, ylabel: str, pct: bool = False) -> str:
+        """Mermaid xychart-beta vertical bar chart from {label: value}."""
+        labels = ", ".join(f'"{k}"' for k in series)
+        return (
+            f"```mermaid\nxychart-beta\n"
+            f"    title \"{title}\"\n"
+            f"    x-axis [{labels}]\n"
+            f"    y-axis \"{ylabel}\" 0 --> {max(series.values()) * 1.2:.0f}\n"
+            f"    bar [{', '.join(f'{v:.1f}' for v in series.values())}]\n```"
+        )
+
     def _writer(self, payload: dict) -> dict:
         pack, m = payload["data_pack"], payload["metrics"]
         revision = payload.get("revision_count", 0)
@@ -121,59 +187,180 @@ class MockLLMClient:
         company, ticker = pack["company"], pack["ticker"]
         years = sorted(pack["financials"].keys())
         f_latest = pack["financials"][years[-1]]
+        cur = pack.get("currency", "CNY millions")
 
+        rev = m["revenue"]
+        gm, nm, roe, fcf = (m["gross_margin_series"], m["net_margin_series"],
+                            m["roe_series"], m["fcf_series"])
+        dup = m["dupont"]
+        dcf_a = m["dcf_assumptions"]
+        base = m["dcf_value"]
+        sens = m["dcf_sensitivity"]
+
+        # --- sensitivity table (deterministic) ---
+        gs = [dcf_a["growth_stage1"] - 2, dcf_a["growth_stage1"], dcf_a["growth_stage1"] + 2]
+        ds = [dcf_a["discount"] - 1.5, dcf_a["discount"], dcf_a["discount"] + 1.5]
+        sens_rows = ["| Growth \\\\ Discount | " + " | ".join(f"{d:.1f}%" for d in ds) + " |",
+                     "|---|" + "---|" * len(ds)]
+        for g in gs:
+            cells = " | ".join(f"{sens[f'g{g:.0f}_d{d:.0f}']:.2f}" for d in ds)
+            sens_rows.append(f"| {g:.1f}% | {cells} |")
+        sens_table = "\n".join(sens_rows)
+
+        # --- key metrics table (fixed header required by gates) ---
         rows = "\n".join(
             f"| {label} | {m[key]:.2f} |"
             for label, key in METRIC_ROWS.items() if key in m)
 
-        risks_body = (
-            "- **Demand concentration:** revenue depends on a narrow product line.\n"
-            "- **Policy and pricing risk:** regulatory or tax changes could compress margins.\n"
-            "- **Channel inventory risk:** distributor stocking cycles can distort quarterly revenue.\n"
-            "- **Sample-data caveat:** figures are synthetic; conclusions are illustrative only."
-        ) if revision > 0 else (
-            "- **Demand concentration:** revenue depends on a narrow product line.\n"
-            "- **Policy and pricing risk:** regulatory or tax changes could compress margins."
+        # --- peer multiples ---
+        peer_pe = m["peer_pe"]; peer_pb = m["peer_pb"]
+
+        # --- risk matrix ---
+        risks = [
+            ("Demand concentration", "High", "Medium",
+             "Revenue depends on a narrow product line; mitigate via channel mix."),
+            ("Policy & pricing risk", "Medium", "High",
+             "Regulatory or tax changes could compress margins."),
+            ("Channel inventory risk", "Medium", "Medium",
+             "Distributor stocking cycles can distort quarterly revenue."),
+            ("Sample-data caveat", "High", "High",
+             "Figures are synthetic; conclusions illustrative only."),
+        ]
+        risk_rows = "\n".join(
+            f"| {r} | {l} | {i} | {mit} |" for r, l, i, mit in risks)
+
+        # --- revisions handling ---
+        revision_note = ""
+        if revision > 0:
+            revision_note = f"\n> **Revision {revision}** — addressing: {instructions}\n"
+
+        # --- DCF assumption "model inputs" table ---
+        model_rows = (
+            f"| Revenue ({years[-1]}) | {rev[years[-1]]:,.0f} {cur} |\n"
+            f"| Net income ({years[-1]}) | {f_latest['net_income']:,.0f} {cur} |\n"
+            f"| FCF ({years[-1]}) | {m['fcf_latest']:,.0f} {cur} |\n"
+            f"| Stage-1 growth | {dcf_a['growth_stage1']:.1f}% |\n"
+            f"| Stage-1 years | {dcf_a['years_stage1']} |\n"
+            f"| Terminal growth | {dcf_a['growth_terminal']:.1f}% |\n"
+            f"| Discount rate | {dcf_a['discount']:.1f}% |\n"
+            f"| Shares outstanding | {pack['market']['shares_outstanding']:,.1f} mn |"
         )
 
-        md = f"""# DeepDive Report: {company} ({ticker})
+        # --- upside / rating ---
+        upside = (m['dcf_value'] / pack['market']['price'] - 1) * 100
+        rating = "Overweight" if upside > 0 else "Underweight"
 
-## Key Metrics
+        md = f"""# {company} ({ticker}) — Equity Research Report
+
+> **InsightAlpha Research** · DeepDive Coverage · {pack['market']['price_date']}
+{revision_note}
+---
+
+## 1. Executive Summary
+
+| | |
+|---|---|
+| **Rating** | **{rating}** (synthetic, for illustration) |
+| **Reference price** | {pack['market']['price']:,.2f} CNY |
+| **DCF-lite fair value** | {m['dcf_value']:.2f} CNY/share |
+| **Implied upside** | {upside:.1f}% |
+| **P/E (TTM)** | {m['pe']:.2f}x |
+| **Revenue CAGR ({years[0]}–{years[-1]})** | {m['revenue_cagr']:.2f}% |
+| **Latest ROE** | {m['roe_latest']:.2f}% |
+
+**Investment thesis.** Revenue compounded at {m['revenue_cagr']:.2f}% over the window while
+latest-year ROE reached {m['roe_latest']:.2f}%, driven by a {dup['net_margin_pct']:.2f}%
+net margin and an equity multiplier of {dup['equity_multiplier']:.2f}x. Free cash flow of
+{m['fcf_latest']:,.0f} {cur} funds a self-financing growth model. Our DCF-lite fair value
+of {m['dcf_value']:.2f} CNY/share sits {upside:.1f}%
+vs. the reference price; the gap is driven by the growth and discount assumptions in §6.
+
+## 2. Key Metrics
 
 | Metric | Value |
 |--------|-------|
 {rows}
 
-## Company Overview
+## 3. Company Overview
 
 {company} (ticker {ticker}) is covered under the InsightAlpha DeepDive program based on a
-{years[0]}–{years[-1]} synthetic data pack denominated in {pack.get('currency', 'CNY millions')}.
+{years[0]}–{years[-1]} synthetic data pack denominated in {cur}. The company operates a
+concentrated flagship product line whose economics support industry-leading margins
+(gross margin {m['gross_margin_latest']:.2f}% in {years[-1]}).
 
-## Business & Revenue Mix
+## 4. Business & Revenue Mix
 
-Revenue grew from {pack['financials'][years[0]]['revenue']:.0f} to
-{f_latest['revenue']:.0f} CNY millions over the window, a CAGR of {m['revenue_cagr']:.2f}%.
-The mix is concentrated in the flagship product line described in the data pack.
+Revenue grew from {rev[years[0]]:,.0f} to {rev[years[-1]]:,.0f} {cur}
+(CAGR {m['revenue_cagr']:.2f}%). The mix is concentrated in the flagship line.
 
-## Financial Analysis
+### 4.1 Revenue trend
+
+{self._mermaid_bar(rev, 'Revenue by year', 'CNY mn')}
+
+{self._sparkline(rev)}
+
+## 5. Financial Analysis
 
 Latest-year gross margin is {m['gross_margin_latest']:.2f}% and net margin is
 {m['net_margin_latest']:.2f}%. DuPont decomposition puts latest-year ROE at
-{m['roe_latest']:.2f}%. Free cash flow in the latest year was {m['fcf_latest']:.2f} CNY
-millions (operating cash flow minus capex).
+{m['roe_latest']:.2f}%. Free cash flow was {m['fcf_latest']:,.0f} {cur}.
 
-## Valuation
+### 5.1 Profitability trend
 
-At the reference price, the stock trades at P/E {m['pe']:.2f}, P/B {m['pb']:.2f} and
-P/S {m['ps']:.2f}. A transparent two-stage DCF-lite yields {m['dcf_value']:.2f} CNY per
-share; the gap to market price should be read against the growth and discount
-assumptions stated in the data pack.
+{self._mermaid_bar(gm, 'Gross margin by year', '%')}
 
-## Risks
+{self._sparkline(gm)}
 
-{risks_body}
+{self._mermaid_bar(nm, 'Net margin by year', '%')}
 
-## Monitoring Plan
+### 5.2 DuPont decomposition of ROE ({years[-1]})
+
+Net margin {dup['net_margin_pct']:.2f}% × asset turnover {dup['asset_turnover']:.2f}x
+× equity multiplier {dup['equity_multiplier']:.2f}x = **ROE {m['roe_latest']:.2f}%**.
+
+{self._bar({"Net margin (%)": dup['net_margin_pct'],
+            "Asset turnover (x)": dup['asset_turnover'],
+            "Equity multiplier (x)": dup['equity_multiplier']})}
+
+| Component | Value |
+|---|---|
+| Net margin | {dup['net_margin_pct']:.2f}% |
+| Asset turnover | {dup['asset_turnover']:.2f}x |
+| Equity multiplier | {dup['equity_multiplier']:.2f}x |
+| **ROE** | **{m['roe_latest']:.2f}%** |
+
+### 5.3 Free cash flow trend
+
+{self._mermaid_bar(fcf, 'Free cash flow by year', 'CNY mn')}
+
+## 6. Valuation
+
+At the reference price the stock trades at P/E {m['pe']:.2f}, P/B {m['pb']:.2f} and
+P/S {m['ps']:.2f}. A transparent two-stage DCF-lite yields {m['dcf_value']:.2f} CNY/share.
+
+### 6.1 Peer multiples
+
+{self._bar(peer_pe, 'x')}
+
+*P/E comparison — reference multiples are synthetic.*
+
+### 6.2 DCF-lite model inputs
+
+| Input | Value |
+|---|---|
+{model_rows}
+
+### 6.3 DCF sensitivity (fair value per share, CNY)
+
+{sens_table}
+
+## 7. Risks
+
+| Risk | Likelihood | Impact | Mitigation |
+|---|---|---|---|
+{risk_rows}
+
+## 8. Monitoring Plan
 
 Re-run this workflow after each earnings release: refresh the data pack, recompute all
 metrics deterministically, and flag any metric that moves more than 2 percentage points

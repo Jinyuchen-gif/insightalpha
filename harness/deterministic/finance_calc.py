@@ -88,6 +88,24 @@ def ps_ratio(price: float, revenue: float, shares: float) -> float:
     return _r2(price / sps)
 
 
+def margin_series(revenue: dict, cogs: dict) -> dict:
+    """Gross-margin percentage per year: {year: pct}."""
+    return {y: _r2((revenue[y] - cogs[y]) / revenue[y] * 100.0)
+            for y in revenue if revenue[y] > 0 and y in cogs}
+
+
+def net_margin_series(revenue: dict, net_income: dict) -> dict:
+    """Net-margin percentage per year: {year: pct}."""
+    return {y: _r2(net_income[y] / revenue[y] * 100.0)
+            for y in revenue if revenue[y] > 0 and y in net_income}
+
+
+def roe_series(net_income: dict, equity: dict) -> dict:
+    """ROE (net income / equity) per year: {year: pct}."""
+    return {y: _r2(net_income[y] / equity[y] * 100.0)
+            for y in net_income if y in equity and equity[y] > 0}
+
+
 def dcf_lite(fcf: float, growth_stage1: float, years_stage1: int,
              growth_terminal: float, discount: float, shares: float) -> float:
     """Transparent 2-stage DCF per share.
@@ -110,3 +128,20 @@ def dcf_lite(fcf: float, growth_stage1: float, years_stage1: int,
     terminal = f * (1.0 + gt) / (d - gt)
     pv += terminal / ((1.0 + d) ** years_stage1)
     return _r2(pv / shares)
+
+
+def dcf_sensitivity(fcf: float, shares: float, years_stage1: int,
+                    growth_stage1_range: list, discount_range: list,
+                    growth_terminal: float = 2.5) -> dict:
+    """DCF-lite per-share value across a grid of growth and discount assumptions.
+
+    Returns {f"g{g:.0f}_d{d:.0f}": value} for charting a sensitivity table.
+    """
+    grid = {}
+    for g in growth_stage1_range:
+        for d in discount_range:
+            if not 0 < growth_terminal < d:
+                continue
+            grid[f"g{g:.0f}_d{d:.0f}"] = dcf_lite(
+                fcf, g, years_stage1, growth_terminal, d, shares)
+    return grid

@@ -31,7 +31,9 @@ class TestQualityGates(unittest.TestCase):
 
     def test_gate_catches_tampered_number(self):
         draft, metrics = _good_report()
-        tampered = draft.replace(f"{metrics['pe']:.2f}", "99.99", 1)
+        # tamper only the Key Metrics table row for P/E
+        tampered = draft.replace(f"| P/E | {metrics['pe']:.2f} |",
+                                 f"| P/E | 99.99 |", 1)
         failures = run_gates(tampered, metrics)
         self.assertTrue(any("key_metrics" in f and "P/E" in f for f in failures))
 
@@ -42,7 +44,7 @@ class TestQualityGates(unittest.TestCase):
 
     def test_gate_catches_missing_section(self):
         draft, metrics = _good_report()
-        failures = run_gates(draft.replace("## Risks", "## Riskz"), metrics)
+        failures = run_gates(draft.replace("## 7. Risks", "## 7. Riskz"), metrics)
         self.assertTrue(any("missing section" in f for f in failures))
 
     def test_gate_catches_placeholder(self):

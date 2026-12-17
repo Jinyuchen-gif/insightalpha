@@ -30,5 +30,10 @@
     "years_stage1": 5,
     "growth_terminal": 2.5,
     "discount": 9.0
+  },
+  "peers": {
+    "_comment": "synthetic reference multiples for peer comparison charts",
+    "pe": {"Wuliangye": 17.8, "Luzhou Laojiao": 20.1, "Shanxi Fenjiu": 19.3},
+    "pb": {"Wuliangye": 4.9, "Luzhou Laojiao": 5.6, "Shanxi Fenjiu": 6.2}
   }
 }
