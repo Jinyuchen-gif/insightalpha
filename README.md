@@ -4,7 +4,7 @@
 
 - **Author:** Jin Yuchen (金雨晨)
 - **Student ID:** 26210660024
-- **GitHub repository:** (local submission — repository URL to be added after publication)
+- **GitHub repository:** https://github.com/jinyuchen-gif/insightalpha
 
 ---
 
