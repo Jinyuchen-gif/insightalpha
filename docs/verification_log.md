@@ -1,0 +1,82 @@
+# Verification Log
+
+Evidence of verification, updates, and recovery during development.
+All commands were run from the repository root on Python 3.13 (Windows).
+
+## 1. Unit tests — all pass (16/16)
+
+```
+$ python -m unittest discover -s tests
+Ran 16 tests in 0.004s
+OK
+```
+
+Coverage: calculator correctness (CAGR, margins, DuPont identity, FCF, multiples,
+DCF monotonicity and input rejection, half-up rounding) and gate sensitivity
+(tampered number, missing disclaimer, missing section, placeholder, unverifiable
+metric all caught; clean report passes).
+
+## 2. Update recorded during development — DuPont test fix
+
+The first version of `test_dupont_factors_reproduce_roe` compared the product of
+**rounded** factors against the rounded ROE and failed (36.48 vs 36.85): rounding each
+factor to 2dp drifts the product. Fixed in commit
+`Add unittest suite ...; fix DuPont test to check identity before rounding` by
+asserting the exact identity `ROE = net_income / avg_equity` separately and allowing
+0.5pt drift for the displayed-factor product. The calculators themselves were correct;
+the test's tolerance was wrong.
+
+## 3. Recovery demo A — invalid data pack, halt, resume
+
+A data pack with `capex` deleted from 2023 was fed to the pipeline:
+
+```
+=== RUN 1 (bad data) ===
+agent call: research_director (attempt 1)
+checkpoint after PLAN
+agent call: data_collector (attempt 1)
+HALTED (recoverable): data pack invalid: 2023: missing field 'capex'     (exit code 2)
+```
+
+The run checkpointed only the successful PLAN stage. After fixing the data pack:
+
+```
+=== RUN 2 (fixed data, --resume) ===
+RESUMED from checkpoint; completed stages: ['PLAN']
+agent call: data_collector (attempt 1)
+checkpoint after COLLECT
+... (pipeline continues to PUBLISH)
+```
+
+Note the design rule verified here (commit `Strengthen recovery`): **a failed stage is
+never checkpointed**, so `--resume` always re-runs the stage that failed.
+
+## 4. Recovery demo B — quality gate catches a tampered number
+
+The published report was altered (`P/E 22.26` → `99.99`) and re-checked against the
+computed metrics from `state/checkpoint.json`:
+
+```
+GATE FAILURE: key_metrics: 'P/E' shows 99.99 but computed value is 22.26
+```
+
+A draft with a wrong number cannot pass the publish boundary: the deterministic gate
+recomputes every Key Metrics figure from the data pack.
+
+## 5. Revision-loop evidence
+
+The standard run (`python main.py run --ticker 600519 --data data/sample_600519.json`)
+shows one full revise loop before acceptance — see `state/run.log`:
+
+1. Writer v1 → Reviewer scores `balance: 4`, recommends `revise`
+   ("risks section is too thin").
+2. Editor returns `revise` with concrete instructions; harness increments
+   `revision_count` to 1 (bound: 2).
+3. Writer v2 adds channel-inventory and sample-data risks → Reviewer all-5s →
+   Editor `accept` → gates pass → publish.
+
+## 6. Owner decisions exercised
+
+- Coverage approval and product spec: fixed in `docs/company_brief.md`.
+- No gate overrides were needed during this prototype run; any override would be
+  logged here with justification.

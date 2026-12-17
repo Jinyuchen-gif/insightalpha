@@ -32,7 +32,8 @@ annotated team and workflow diagram.
 
 - Python 3.10+ (developed on 3.13). No third-party runtime dependencies — the pipeline
   runs in deterministic **mock mode** out of the box, so it works offline with no API key.
-- For tests: `pip install -r requirements.txt` (pytest only).
+- Tests use the stdlib `unittest` runner; `pip install -r requirements.txt` (pytest)
+  is optional.
 - Optional: to plug in a real LLM, set `INSIGHTALPHA_API_KEY` and
   `INSIGHTALPHA_BASE_URL` (OpenAI-compatible endpoint). Without them the system uses the
   deterministic mock agents.
@@ -46,8 +47,9 @@ python main.py run --ticker 600519 --data data/sample_600519.json
 # resume from the last checkpoint after an interruption
 python main.py run --ticker 600519 --data data/sample_600519.json --resume
 
-# run the test suite
-python -m pytest tests/ -v
+# run the test suite (stdlib unittest; also runs under pytest)
+python -m unittest discover -s tests -v
+# or: python -m pytest tests/ -v
 ```
 
 The finished report is written to `outputs/report_<ticker>.md`. Run state, checkpoints,
