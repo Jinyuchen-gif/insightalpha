@@ -75,6 +75,38 @@ shows one full revise loop before acceptance — see `state/run.log`:
 3. Writer v2 adds channel-inventory and sample-data risks → Reviewer all-5s →
    Editor `accept` → gates pass → publish.
 
+## 11. Sixth iteration — BB institutional report layout (外资 BB 行研版式)
+
+The report was upgraded from LLM-authored Markdown to **structured data + fixed-template
+rendering** (commit `feat: 升级为外资 BB 行研版式 ...`):
+
+- **New deterministic builder** `harness/deterministic/report_builder.py` produces
+  `outputs/report_data.json` (meta / thesis / financial_summary with A/E markers /
+  valuation football-field + WACC×g matrix / catalysts / risks / citations /
+  whatif_model) plus inline SVG charts (football field, WACC×g heatmap, revenue mix,
+  margin trend, PE band) — all 0-token, offline.
+- **New render chain** `render_report.py` → `templates/bb_report.html.j2` +
+  `assets/bb_report.css` → `report.html` → A4 `report.pdf` (Edge/Chrome headless
+  `--print-to-pdf`) → degraded `report.md`.
+- **Stdlib-only template engine** `harness/minitemplate.py` (Jinja2 subset) keeps the
+  render path reproducible offline even when `jinja2` is not installed.
+- **What-If visual unification** — `whatif.html` re-skinned to the same deep-navy BB
+  style, with a linkage panel where slider changes recompute the WACC×g heatmap, target
+  price, and rating (0-token local recompute).
+
+Verification:
+
+```
+$ python -m unittest discover -s tests
+Ran 55 tests in 0.0xx s
+OK
+```
+
+Tests grew 39 → 55 (new `tests/test_report_builder.py`: 16 cases covering the
+report_data builder and the minitemplate engine). The what-if JS/Python consistency
+fingerprint is unchanged (`627cbe7d73f9a802`), and `report.pdf` (A4, print-safe) plus
+`report.html` / `report.md` / `report_data.json` all regenerate cleanly.
+
 ## 10. Fifth iteration — interactive what-if branches (假设分支)
 
 A "branch interaction: slider/switch, not free rewrite" feature was added. Design
